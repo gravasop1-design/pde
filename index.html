@@ -1,33 +1,50 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
+    <!-- ============================================================
+         0. ΜΕΤΑΔΕΔΟΜΕΝΑ ΕΓΓΡΑΦΟΥ & ΣΥΝΔΕΣΗ ΦΥΛΛΟΥ ΣΤΥΛ (CSS)
+         ============================================================ -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ενιαία Φόρμα Προβολής Τμημάτων Μαθητείας</title>
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
+
 <div class="container">
+
+    <!-- ============================================================
+         1. ΕΠΙΚΕΦΑΛΙΔΑ & ΠΛΑΙΣΙΟ ΤΙΤΛΟΥ ΕΦΑΡΜΟΓΗΣ
+         ============================================================ -->
     <div class="page-header-banner">
         <div class="header-top-flex">
             <div>
                 <h1>📋 Ενιαία Φόρμα Προβολής Τμημάτων Μαθητείας</h1>
                 <p class="subtitle">Κάντε κλικ στο <strong>Τμήμα</strong> για προβολή αναθέσεων εκπαιδευτικών ή στους <strong>Μαθητές</strong> για προβολή μαθητευομένων.</p>
             </div>
-            <div class="author-badge">© 2026 Ραβασόπουλος Γιώργος - Πάτρα</div>
+            <!-- Κουμπί στοιχείων δημιουργού (ανοίγει παράθυρο επικοινωνίας) -->
+            <button type="button" id="authorBadgeBtn" class="author-badge" title="Κλικ για στοιχεία επικοινωνίας">© 2026 Ραβασόπουλος Γιώργος - Πάτρα</button>
         </div>
     </div>
 
-    <!-- Μπάρα 4 Καρτελών -->
+    <!-- ============================================================
+         2. ΜΠΑΡΑ ΠΛΟΗΓΗΣΗΣ ΚΑΡΤΕΛΩΝ (TABS)
+         ============================================================ -->
     <div class="tabs-nav">
         <button type="button" class="tab-btn active" data-tab="tab-tmimata">📋 Τμήματα</button>
+        <button type="button" class="tab-btn" data-tab="tab-teachers">👨‍🏫 Εκπαιδευτικοί</button>
+        <button type="button" class="tab-btn" data-tab="tab-students">🎓 Μαθητευόμενοι</button>
         <button type="button" class="tab-btn" data-tab="tab-settings">⚙️ Ρυθμίσεις</button>
         <button type="button" class="tab-btn" data-tab="tab-help">📖 Οδηγίες</button>
-        <button type="button" class="tab-btn" data-tab="tab-about">ℹ️ Περί</button>
+        <button type="button" class="tab-btn" data-tab="tab-about">ℹ️ Σχετικά</button>
     </div>
 
-    <!-- ΚΑΡΤΕΛΑ 1: ΤΜΗΜΑΤΑ -->
+    <!-- ============================================================
+         3. ΚΑΡΤΕΛΑ 1: ΤΜΗΜΑΤΑ (ΣΤΑΤΙΣΤΙΚΑ, ΦΙΛΤΡΑ & ΙΕΡΑΡΧΙΚΟΣ ΠΙΝΑΚΑΣ)
+         ============================================================ -->
     <div id="tab-tmimata" class="tab-pane active">
+
+        <!-- 3.1. Μπάρα Συγκεντρωτικών Αριθμητικών Στοιχείων -->
         <div id="statsBar" class="stats-bar" style="display:none;">
             <div class="stat-item"><span class="stat-label">ΠΔΕ</span><span id="statPde" class="stat-num">0</span></div>
             <div class="stat-item"><span class="stat-label">ΔΔΕ</span><span id="statDde" class="stat-num">0</span></div>
@@ -38,6 +55,7 @@
             <div class="stat-item"><span class="stat-label">Μαθητευόμενοι</span><span id="statStudents" class="stat-num">0</span></div>
         </div>
 
+        <!-- 3.2. Φίλτρα Αναζήτησης & Κουμπιά Εξαγωγής Τμημάτων -->
         <div class="controls">
             <div class="filter-item">
                 <label for="pdeFilter">ΠΔΕ:</label>
@@ -56,17 +74,34 @@
                 <select id="eidFilter"><option value="">-- Όλες οι Ειδικότητες --</option></select>
             </div>
             <div class="filter-item">
-                <label for="statusFilter">Κατάσταση:</label>
+                <label for="statusFilter">Φίλτρα:</label>
                 <select id="statusFilter">
                     <option value="">-- Όλα τα τμήματα --</option>
-                    <option value="has_eneegyl">🟢 ΕΝΕΕΓΥΛ</option>
-                    <option value="has_stopped">⛔ Διακοπές</option>
+                    <optgroup label="Κατάσταση">
+                        <option value="has_eneegyl">🟢 ΕΝΕΕΓΥΛ</option>
+                        <option value="has_stopped">⛔ Διακοπές</option>
+                        <option value="has_eae">👨‍🏫 Εκπαιδευτικός ΕΑΕ</option>
+                    </optgroup>
+                    <optgroup label="Μέγεθος Τμήματος">
+                        <option value="size_oligomeles">👥 Ολιγομελές (&lt;8)</option>
+                        <option value="size_plires_mikro">👥 Πλήρες Μικρό (8–12)</option>
+                        <option value="size_plires_megalo">👥 Πλήρες Μεγάλο (&gt;12)</option>
+                    </optgroup>
+                    <optgroup label="Ημέρα Διδασκαλίας">
+                        <option value="day_δευτερα">📅 Δευτέρα</option>
+                        <option value="day_τριτη">📅 Τρίτη</option>
+                        <option value="day_τεταρτη">📅 Τετάρτη</option>
+                        <option value="day_πεμπτη">📅 Πέμπτη</option>
+                        <option value="day_παρασκευη">📅 Παρασκευή</option>
+                    </optgroup>
                 </select>
             </div>
             <div class="filter-item">
                 <label for="searchInput">Αναζήτηση:</label>
                 <input type="text" id="searchInput" placeholder="Τμήμα, ΕΠΑΛ, Εκπαιδευτικός, Μαθητής, ΑΜ...">
             </div>
+
+            <!-- Ενέργειες: Καθαρισμός, Εξαγωγές CSV, Εκτύπωση & Εικόνα Στατιστικών -->
             <div class="action-buttons">
                 <button type="button" id="resetFiltersBtn" class="btn btn-secondary">✖ Καθαρισμός</button>
                 <button type="button" id="exportCsvBtn" class="btn btn-success">📥 CSV Τμημάτων</button>
@@ -76,10 +111,13 @@
             </div>
         </div>
 
-        <div id="allSectionsCard" class="card" style="display:none;">
+        <!-- 3.3. Κάρτα Πίνακα Τμημάτων ανά ΠΔΕ / ΔΔΕ / ΕΠΑΛ -->
+        <div id="allSectionsCard" class="card">
             <div class="card-header-flex">
-                <h2>1. Κατάσταση Τμημάτων ανά ΠΔΕ, ΔΔΕ &amp; ΕΠΑΛ</h2>
+                <h2 id="sectionsListTitle">📋 Κατάσταση Τμημάτων (0)</h2>
                 <div class="tree-controls">
+                    <button type="button" id="sectionsGroupedBtn" class="btn-mini active">🗂️ Ομαδοποίηση</button>
+                    <button type="button" id="sectionsUngroupedBtn" class="btn-mini">📋 Χωρίς Ομαδοποίηση</button>
                     <button type="button" id="expandAllBtn" class="btn-mini">▼ Ανάπτυξη Όλων</button>
                     <button type="button" id="collapseAllBtn" class="btn-mini">▶ Σύμπτυξη Όλων</button>
                 </div>
@@ -88,12 +126,148 @@
         </div>
     </div>
 
-    <!-- ΚΑΡΤΕΛΑ 2: ΡΥΘΜΙΣΕΙΣ -->
+    <!-- ============================================================
+         4. ΚΑΡΤΕΛΑ 2: ΕΚΠΑΙΔΕΥΤΙΚΟΙ (ΦΙΛΤΡΑ & ΚΑΤΑΛΟΓΟΣ ΑΝΑΘΕΣΕΩΝ)
+         ============================================================ -->
+    <div id="tab-teachers" class="tab-pane">
+
+        <!-- 4.1. Φίλτρα & Εξαγωγή Εκπαιδευτικών -->
+        <div class="controls">
+            <div class="filter-item">
+                <label for="teacherPdeFilter">ΠΔΕ:</label>
+                <select id="teacherPdeFilter"><option value="">-- Όλες οι ΠΔΕ --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="teacherDdeFilter">ΔΔΕ:</label>
+                <select id="teacherDdeFilter"><option value="">-- Όλες οι ΔΔΕ --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="teacherEpalFilter">ΕΠΑΛ:</label>
+                <select id="teacherEpalFilter"><option value="">-- Όλα τα ΕΠΑΛ --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="teacherKladosFilter">Κλάδος:</label>
+                <select id="teacherKladosFilter"><option value="">-- Όλοι οι Κλάδοι --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="teacherAssignFilter">Φίλτρα:</label>
+                <select id="teacherAssignFilter">
+                    <option value="">-- Όλοι οι Εκπαιδευτικοί --</option>
+                    <option value="has_assign">Με ενεργές αναθέσεις (&gt; 0)</option>
+                    <option value="multi_assign">Σε περισσότερα από 1 τμήματα (&gt; 1)</option>
+                    <option value="zero_assign">Χωρίς αναθέσεις (0)</option>
+                    <option value="is_eae">🟢 Ειδική Αγωγή (ΕΑΕ)</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="teacherSearchInput">Αναζήτηση:</label>
+                <input type="text" id="teacherSearchInput" placeholder="Επώνυμο, Όνομα, ΑΜ, Κλάδος, Κινητό...">
+            </div>
+            <div class="action-buttons">
+                <button type="button" id="resetTeacherFiltersBtn" class="btn btn-secondary">✖ Καθαρισμός</button>
+                <button type="button" id="exportTeachersCsvBtn" class="btn btn-success">📥 CSV Εκπ/κών</button>
+                <button type="button" id="exportTeachersFullCsvBtn" class="btn btn-success">📋 Αναλυτικό CSV</button>
+                <button type="button" id="printTeachersBtn" class="btn btn-primary">🖨 Εκτύπωση / PDF</button>
+                <button type="button" id="statsTeachersImgBtn" class="btn btn-info">📊 Εικόνα Στατιστικών</button>
+            </div>
+        </div>
+
+        <!-- 4.2. Κάρτα Πίνακα Εκπαιδευτικών -->
+        <div class="card">
+            <div class="card-header-flex">
+                <h2 id="teachersListTitle">👨‍🏫 Κατάσταση Εκπαιδευτικών (0)</h2>
+                <div class="tree-controls">
+                    <button type="button" id="teachersGroupedBtn" class="btn-mini active">🗂️ Ομαδοποίηση</button>
+                    <button type="button" id="teachersUngroupedBtn" class="btn-mini">📋 Χωρίς Ομαδοποίηση</button>
+                    <button type="button" id="expandAllTeachersBtn" class="btn-mini">▼ Ανάπτυξη Όλων</button>
+                    <button type="button" id="collapseAllTeachersBtn" class="btn-mini">▶ Σύμπτυξη Όλων</button>
+                </div>
+            </div>
+            <div id="teachersTabTable" class="table-wrap"></div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         5. ΚΑΡΤΕΛΑ 3: ΜΑΘΗΤΕΥΟΜΕΝΟΙ (ΦΙΛΤΡΑ & ΚΑΤΑΛΟΓΟΣ ΜΑΘΗΤΩΝ)
+         ============================================================ -->
+    <div id="tab-students" class="tab-pane">
+
+        <!-- 5.1. Φίλτρα ΠΔΕ, ΔΔΕ, ΕΠΑΛ, Ειδικότητας, Φίλτρων & Αναζήτησης -->
+        <div class="controls">
+            <div class="filter-item">
+                <label for="studentPdeFilter">ΠΔΕ:</label>
+                <select id="studentPdeFilter"><option value="">-- Όλες οι ΠΔΕ --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="studentDdeFilter">ΔΔΕ:</label>
+                <select id="studentDdeFilter"><option value="">-- Όλες οι ΔΔΕ --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="studentEpalFilter">ΕΠΑΛ:</label>
+                <select id="studentEpalFilter"><option value="">-- Όλα τα ΕΠΑΛ --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="studentEidFilter">Ειδικότητα:</label>
+                <select id="studentEidFilter"><option value="">-- Όλες οι Ειδικότητες --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="studentStatusFilter">Φίλτρα:</label>
+                <select id="studentStatusFilter">
+                    <option value="">-- Όλοι οι Μαθητευόμενοι --</option>
+                    <optgroup label="Κατάσταση">
+                        <option value="active">✔ Ενεργοί</option>
+                        <option value="stopped">⛔ Διακοπές</option>
+                        <option value="eneegyl">🟢 ΕΝΕΕΓΥΛ</option>
+                    </optgroup>
+                    <optgroup label="Φύλο">
+                        <option value="gender_male">👨 Άνδρες</option>
+                        <option value="gender_female">👩 Γυναίκες</option>
+                    </optgroup>
+                    <optgroup label="Ηλικία">
+                        <option value="age_18_25">🎂 18–25 ετών</option>
+                        <option value="age_26_40">🎂 26–40 ετών</option>
+                        <option value="age_over_40">🎂 &gt;40 ετών</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="studentSearchInput">Αναζήτηση:</label>
+                <input type="text" id="studentSearchInput" placeholder="Επώνυμο, Όνομα, ΕΠΑΛ, Τμήμα, Κινητό...">
+            </div>
+            <div class="action-buttons">
+                <button type="button" id="resetStudentFiltersBtn" class="btn btn-secondary">✖ Καθαρισμός</button>
+                <button type="button" id="exportStudentsCsvBtn" class="btn btn-success">📥 CSV Μαθ/νων</button>
+                <button type="button" id="exportStudentsFullCsvBtn" class="btn btn-success">📋 Αναλυτικό CSV</button>
+                <button type="button" id="printStudentsBtn" class="btn btn-primary">🖨 Εκτύπωση / PDF</button>
+                <button type="button" id="statsStudentsImgBtn" class="btn btn-info">📊 Εικόνα Στατιστικών</button>
+            </div>
+        </div>
+
+        <!-- 5.2. Κάρτα Πίνακα Μαθητευομένων -->
+        <div class="card">
+            <div class="card-header-flex">
+                <h2 id="studentsListTitle">🎓 Κατάσταση Μαθητευομένων (0)</h2>
+                <div class="tree-controls">
+                    <button type="button" id="studentsGroupedBtn" class="btn-mini active">🗂️ Ομαδοποίηση</button>
+                    <button type="button" id="studentsUngroupedBtn" class="btn-mini">📋 Χωρίς Ομαδοποίηση</button>
+                    <button type="button" id="expandAllStudentsBtn" class="btn-mini">▼ Ανάπτυξη Όλων</button>
+                    <button type="button" id="collapseAllStudentsBtn" class="btn-mini">▶ Σύμπτυξη Όλων</button>
+                </div>
+            </div>
+            <div id="studentsTabTable" class="table-wrap"></div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         6. ΚΑΡΤΕΛΑ 4: ΡΥΘΜΙΣΕΙΣ (ΦΟΡΤΩΣΗ ΑΡΧΕΙΩΝ EXCEL .XLSX)
+         ============================================================ -->
     <div id="tab-settings" class="tab-pane">
         <div class="card">
             <div class="card-header-flex">
                 <h2>⚙️ Διαχείριση Αρχείων Excel &amp; Ρυθμίσεις</h2>
             </div>
+
+            <!-- Πλαίσιο μαζικής επιλογής και ένδειξης κατάστασης των 4 αρχείων -->
             <div class="single-upload-box">
                 <div class="upload-top-row">
                     <label for="multiFiles" class="upload-main-label">📂 Επιλογή / Ενημέρωση Αρχείων Excel (Τμήματα, Αναθέσεις, Μαθητευόμενοι, Εκπαιδευτικοί):</label>
@@ -110,22 +284,54 @@
         </div>
     </div>
 
-    <!-- ΚΑΡΤΕΛΑ 3: ΟΔΗΓΙΕΣ -->
+    <!-- ============================================================
+         7. ΚΑΡΤΕΛΑ 5: ΟΔΗΓΙΕΣ ΧΡΗΣΗΣ ΕΦΑΡΜΟΓΗΣ
+         ============================================================ -->
     <div id="tab-help" class="tab-pane">
         <div class="card">
             <div class="card-header-flex">
-                <h2>📖 Οδηγίες Χρήσης Εφαρμογής</h2>
+                <h2>📖 Σύντομος Οδηγός Χρήσης</h2>
             </div>
-            <ul class="help-list">
-                <li><strong>Προβολή Αναθέσεων Εκπαιδευτικών:</strong> Κάντε κλικ πάνω στον <strong>κωδικό του Τμήματος</strong> για να δείτε τους εκπαιδευτικούς, τις ώρες και τα στοιχεία επικοινωνίας τους.</li>
-                <li><strong>Προβολή Μαθητευομένων:</strong> Κάντε κλικ στον <strong>αριθμό μαθητών</strong> (πράσινο κουμπί) για να ανοίξει η λίστα μαθητών. Με <span class="badge badge-ok">πράσινο</span> σημειώνονται οι μαθητές ΕΝΕΕΓΥΛ και με <span class="badge badge-stop">κόκκινο</span> οι διακοπές.</li>
-                <li><strong>Αναλυτική Καρτέλα Μαθητή:</strong> Μέσα στη λίστα μαθητών, πατήστε πάνω στο <strong>Επώνυμο ή το Όνομα</strong> ενός μαθητή για να ανοίξετε την πλήρη καρτέλα του.</li>
-                <li><strong>Έξυπνη Αναζήτηση:</strong> Στο πεδίο <em>Αναζήτηση</em> μπορείτε να πληκτρολογήσετε ΕΠΑΛ, Ειδικότητα, Αριθμό Τμήματος, καθώς και Ονοματεπώνυμο ή ΑΜ εκπαιδευτικού/μαθητή.</li>
-            </ul>
+            <div class="help-grid">
+                <div class="help-box">
+                    <h3>⚙️ 1. Φόρτωση Αρχείων (Ρυθμίσεις)</h3>
+                    <ul>
+                        <li>Επιλέξτε τα 4 αρχεία Excel (<strong>Τμήματα</strong>, <strong>Αναθέσεις</strong>, <strong>Μαθητευόμενοι</strong>, <strong>Εκπαιδευτικοί</strong>) από την καρτέλα <strong>⚙️ Ρυθμίσεις</strong> (σε web server φορτώνονται αυτόματα).</li>
+                        <li>Η εφαρμογή αναγνωρίζει αυτόματα κάθε αρχείο και συνδέει τα δεδομένα του.</li>
+                    </ul>
+                </div>
+                <div class="help-box">
+                    <h3>📋 2. Καρτέλα Τμήματα</h3>
+                    <ul>
+                        <li>Χρησιμοποιήστε τα φίλτρα <strong>ΠΔΕ → ΔΔΕ → ΕΠΑΛ → Ειδικότητα</strong>, τα <strong>Φίλτρα</strong> (ΕΝΕΕΓΥΛ, Διακοπές, Εκπαιδευτικός ΕΑΕ, Μέγεθος Τμήματος, Ημέρα Διδασκαλίας) και την <strong>Αναζήτηση</strong> (χωρίς ευαισθησία σε τόνους/κεφαλαία).</li>
+                        <li>Εναλλάξτε προβολή <strong>🗂️ Ομαδοποίηση</strong> (ανά ΠΔΕ → ΔΔΕ → ΕΠΑΛ) ή <strong>📋 Χωρίς Ομαδοποίηση</strong>.</li>
+                        <li>Κλικ στον <strong>κωδικό τμήματος</strong> (ή 👨‍🏫) για προβολή αναθέσεων, και στον <strong>αριθμό μαθητών</strong> για προβολή μαθητευομένων.</li>
+                        <li>Εξαγωγές βάσει φίλτρων: <strong>CSV Τμημάτων</strong>, <strong>Αναλυτικό CSV</strong>, <strong>Εκτύπωση / PDF</strong> και <strong>📊 Εικόνα Στατιστικών (.png)</strong>.</li>
+                    </ul>
+                </div>
+                <div class="help-box">
+                    <h3>👨‍🏫 3. Καρτέλα Εκπαιδευτικοί</h3>
+                    <ul>
+                        <li>Προβάλλει τους εκπαιδευτικούς με αναθέσεις από το <em>Αναθέσεις.xlsx</em> εμπλουτισμένους με στοιχεία από το <em>Εκπαιδευτικοί.xlsx</em>.</li>
+                        <li>Εναλλάξτε προβολή <strong>🗂️ Ομαδοποίηση</strong> (ανά ΠΔΕ → ΔΔΕ → ΕΠΑΛ) ή <strong>📋 Χωρίς Ομαδοποίηση</strong> (αλφαβητικά).</li>
+                        <li>Κλικ στο <strong>Επώνυμο / Όνομα</strong> ανοίγει την πλήρη <strong>Καρτέλα Εκπαιδευτικού</strong> με όλα τα στοιχεία και τις αναθέσεις του.</li>
+                    </ul>
+                </div>
+                <div class="help-box">
+                    <h3>🎓 4. Καρτέλα Μαθητευόμενοι</h3>
+                    <ul>
+                        <li>Φιλτράρισμα ανά ΠΔΕ, Ειδικότητα, Κατάσταση (<span class="badge badge-ok">Ενεργοί</span>, <span class="badge badge-stop">Διακοπές</span>, <span class="badge badge-eneegyl" style="margin-left:0;">ΕΝΕΕΓΥΛ</span>), Φύλο, Ηλικία και αναζήτηση, με εναλλαγή <strong>Ομαδοποίησης</strong> ή <strong>Χωρίς Ομαδοποίηση</strong>.</li>
+                        <li>Κλικ στο <strong>Επώνυμο / Όνομα</strong> ανοίγει την <strong>Καρτέλα Μαθητευόμενου</strong> (με ενεργό τηλέφωνο, email και Αναλυτική Εικόνα).</li>
+                        <li>Κλικ στον <strong>κωδικό τμήματος</strong> ανοίγει όλους τους μαθητευόμενους του τμήματος.</li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- ΚΑΡΤΕΛΑ 4: ΠΕΡΙ -->
+    <!-- ============================================================
+         8. ΚΑΡΤΕΛΑ 6: ΠΕΡΙ (ΠΛΗΡΟΦΟΡΙΕΣ ΕΦΑΡΜΟΓΗΣ & ΔΗΜΙΟΥΡΓΟΥ)
+         ============================================================ -->
     <div id="tab-about" class="tab-pane">
         <div class="card about-card">
             <div class="card-header-flex">
@@ -133,13 +339,55 @@
             </div>
             <p><strong>Ενιαία Φόρμα Προβολής Τμημάτων Μαθητείας ΕΠΑΛ</strong></p>
             <p>Εφαρμογή συγκεντρωτικής απεικόνισης, αναζήτησης και στατιστικής ανάλυσης τμημάτων, αναθέσεων εκπαιδευτικών και μαθητευομένων Μεταλυκειακού Έτους – Τάξης Μαθητείας.</p>
+
             <div class="about-author-box">
-                <strong>Σχεδιασμός &amp; Ανάπτυξη:</strong> © 2026 Ραβασόπουλος Γιώργος - Πάτρα
+                <strong>Σχεδιασμός &amp; Ανάπτυξη:</strong> © 2026 Ραβασόπουλος Γιώργος - Πάτρα - <a href="mailto:grav@sch.gr" class="contact-link">✉️ grav@sch.gr</a>
+            </div>
+
+            <div class="about-contact-panel">
+                <div class="about-contact-panel-header">
+                    <h3>👤 Στοιχεία Επικοινωνίας</h3>
+                </div>
+                <div class="about-contact-panel-body">
+                    <div class="author-modal-list">
+                        <div class="author-modal-profile">
+                            <img src="author.jpg" alt="Ραβασόπουλος Γιώργος" class="author-modal-photo">
+                            <div class="detail-box author-modal-name-box">
+                                <div class="detail-label">Ονοματεπώνυμο</div>
+                                <div class="detail-val">Ραβασόπουλος Γιώργος</div>
+                            </div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Ιδιότητα &amp; Φορέας</div>
+                            <div class="detail-val">Συντονιστής Μεταλυκειακού Έτους - Τάξη Μαθητείας - Περιφερειακή Διεύθυνση Εκπαίδευσης Δυτικής Ελλάδας</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Email</div>
+                            <div class="detail-val"><a href="mailto:grav@sch.gr" class="contact-link">✉️ grav@sch.gr</a></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Τηλέφωνο</div>
+                            <div class="detail-val"><a href="tel:2610362429" class="contact-link">📞 2610362429</a></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Κινητό</div>
+                            <div class="detail-val"><a href="tel:6947734815" class="contact-link">📱 6947734815</a></div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Διεύθυνση</div>
+                            <div class="detail-val">📍 Ακτή Δυμαίων 25Α &amp; Σκαγιοπουλείου, Τ.Κ. 26222, Πάτρα</div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
 </div>
 
+<!-- ============================================================
+     9. ΠΑΡΑΘΥΡΟ ΛΕΠΤΟΜΕΡΕΙΩΝ (MODAL OVERLAY)
+     ============================================================ -->
 <div id="modalOverlay" class="modal-overlay" style="display:none;">
     <div class="modal-box">
         <div class="modal-header">
@@ -150,6 +398,20 @@
     </div>
 </div>
 
-<script src="app.js?v=12"></script>
+<!-- ============================================================
+     10. ΠΑΡΑΘΥΡΟ ΑΝΑΜΟΝΗΣ ΚΑΤΑ ΤΗ ΦΟΡΤΩΣΗ ΑΡΧΕΙΩΝ (LOADING OVERLAY)
+     ============================================================ -->
+<div id="loadingOverlay" class="loading-overlay" style="display:none;" role="status" aria-live="polite" aria-busy="true">
+    <div class="loading-box">
+        <div class="loading-spinner"></div>
+        <h3 id="loadingTitle">Φόρτωση δεδομένων...</h3>
+        <p id="loadingMessage">Παρακαλώ περιμένετε όσο φορτώνουν τα αρχεία Excel.</p>
+    </div>
+</div>
+
+<!-- ============================================================
+     11. ΚΥΡΙΟ ΑΡΧΕΙΟ ΛΟΓΙΚΗΣ ΕΦΑΡΜΟΓΗΣ (JAVASCRIPT)
+     ============================================================ -->
+<script src="app.js?v=52"></script>
 </body>
 </html>

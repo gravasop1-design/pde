@@ -1,3 +1,6 @@
+/* ============================================================
+   1. ΜΕΤΑΒΛΗΤΕΣ ΧΡΩΜΑΤΩΝ (CSS VARIABLES) & ΒΑΣΙΚΗ ΔΙΑΜΟΡΦΩΣΗ
+   ============================================================ */
 :root {
     --primary: #1e40af;
     --primary-hover: #1d4ed8;
@@ -18,10 +21,14 @@
 
 * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
 body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
-.container { max-width: 1400px; margin: 0 auto; }
+.container { max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
 
-/* Χρωματισμένο Πλαίσιο Τίτλου */
+/* ============================================================
+   2. ΕΠΙΚΕΦΑΛΙΔΑ ΕΦΑΡΜΟΓΗΣ & ΕΤΙΚΕΤΑ ΔΗΜΙΟΥΡΓΟΥ
+   ============================================================ */
 .page-header-banner {
+    position: relative;
+    overflow: hidden;
     background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, #2563eb 100%);
     color: #ffffff;
     padding: 20px 26px;
@@ -33,6 +40,8 @@ body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
 .page-header-banner .subtitle { color: #dbeafe; font-size: 0.92rem; margin: 0; }
 
 .header-top-flex {
+    position: relative;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -40,26 +49,79 @@ body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
     gap: 14px;
 }
 
+/* Κουμπί στοιχείων δημιουργού στην επικεφαλίδα */
 .author-badge {
     background: rgba(15, 23, 42, 0.25);
     color: #ffffff;
     font-size: 0.88rem;
     font-weight: 600;
+    font-family: inherit;
     padding: 10px 18px;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.28);
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
     white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.12s, border-color 0.15s;
+}
+.author-badge:hover {
+    background: rgba(15, 23, 42, 0.42);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-1px);
+}
+.author-badge:active {
+    transform: scale(0.98);
 }
 
-/* Ενιαίο Πλαίσιο Excel */
-.single-upload-box {
-    background: var(--surface);
+/* ============================================================
+   3. ΜΠΑΡΑ ΚΑΡΤΕΛΩΝ ΠΛΟΗΓΗΣΗΣ (TABS)
+   ============================================================ */
+.tabs-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0;
+    flex-wrap: wrap;
+}
+.tab-btn {
+    background: #e2e8f0;
+    color: var(--text);
     border: 1px solid var(--border);
+    border-bottom: none;
+    padding: 10px 20px;
+    border-radius: 10px 10px 0 0;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+.tab-btn:hover { background: #cbd5e1; }
+.tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* ============================================================
+   4. ΚΑΡΤΕΛΑ ΡΥΘΜΙΣΕΩΝ & ΠΛΑΙΣΙΟ ΦΟΡΤΩΣΗΣ EXCEL
+   ============================================================ */
+/* Εξωτερικό πλαίσιο Ρυθμίσεων */
+#tab-settings .card {
+    background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%);
+    border: 1px solid #60a5fa;
+}
+
+/* Εσωτερικό πλαίσιο επιλογής αρχείων Excel */
+.single-upload-box {
+    background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+    border: 1px solid #93c5fd;
     border-left: 5px solid var(--primary);
     border-radius: 10px;
     padding: 14px 20px;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     display: flex;
     flex-direction: column;
@@ -75,6 +137,8 @@ body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
 .upload-main-label { font-weight: 700; font-size: 0.92rem; color: var(--primary); }
 .single-upload-box input[type="file"] { font-size: 0.85rem; }
 .upload-statuses { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Ενδείξεις κατάστασης φόρτωσης κάθε αρχείου */
 .status-pill {
     font-size: 0.82rem;
     font-weight: 600;
@@ -86,8 +150,11 @@ body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
 }
 .status-pill.loaded { background: var(--success-bg); border-color: #86efac; color: var(--success); }
 .status-pill.warn { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+.settings-hint { color: var(--muted); font-size: 0.88rem; margin: 8px 0 0 0; }
 
-/* Ενιαία Μπάρα Αριθμητικών Στοιχείων */
+/* ============================================================
+   5. ΜΠΑΡΑ ΣΥΓΚΕΝΤΡΩΤΙΚΩΝ ΣΤΑΤΙΣΤΙΚΩΝ (KPI BAR)
+   ============================================================ */
 .stats-bar {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -101,33 +168,42 @@ body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
 }
 @media (max-width: 900px) { .stats-bar { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 480px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
+
 .stat-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+    border: 1px solid #bfdbfe;
     border-bottom: 3px solid var(--primary);
     border-radius: 8px;
     padding: 8px 10px;
+    transition: transform 0.15s, background 0.15s;
+}
+.stat-item:hover {
+    background: #dbeafe;
+    transform: translateY(-1px);
 }
 .stat-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
 .stat-num { font-size: 1.35rem; font-weight: 700; color: var(--primary-dark); margin-top: 2px; }
 
-/* Controls & Filters */
+/* ============================================================
+   6. ΠΛΑΙΣΙΟ ΦΙΛΤΡΩΝ, ΠΕΔΙΑ ΕΙΣΟΔΟΥ & ΚΟΥΜΠΙΑ ΕΝΕΡΓΕΙΩΝ
+   ============================================================ */
 .controls {
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
     align-items: flex-end;
-    background: var(--surface);
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
     padding: 16px 20px;
     border-radius: 12px;
-    border: 1px solid var(--border);
+    border: 1px solid #fcd34d;
     margin-bottom: 20px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
+
 .filter-item {
     display: flex;
     flex-direction: column;
@@ -136,6 +212,7 @@ body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
     min-width: 185px;
 }
 .filter-item label { font-weight: 700; font-size: 0.85rem; color: var(--primary); }
+
 select, input[type="text"] {
     padding: 9px 12px;
     border: 1px solid var(--border);
@@ -151,7 +228,8 @@ select:focus, input[type="text"]:focus {
     box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
 }
 
-.action-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Κουμπιά ενεργειών (Καθαρισμός, CSV, Εκτύπωση, Εικόνα Στατιστικών) */
+.action-buttons { display: flex; gap: 8px; flex-wrap: wrap; flex-basis: 100%; }
 .btn {
     border: none;
     padding: 9px 14px;
@@ -172,13 +250,9 @@ select:focus, input[type="text"]:focus {
 .btn-info { background: #0284c7; color: #fff; }
 .btn-info:hover { background: #0369a1; }
 
-
-
-
-
-
-
-/* Main Card & Table */
+/* ============================================================
+   7. ΚΑΡΤΕΣ ΠΕΡΙΕΧΟΜΕΝΟΥ & ΒΑΣΙΚΟΙ ΠΙΝΑΚΕΣ ΔΕΔΟΜΕΝΩΝ
+   ============================================================ */
 .card {
     background: var(--surface);
     border-radius: 12px;
@@ -199,7 +273,8 @@ select:focus, input[type="text"]:focus {
 }
 .card-header-flex h2 { margin: 0; font-size: 1.15rem; color: var(--primary); }
 
-.tree-controls { display: flex; gap: 6px; }
+/* Μικρά κουμπιά ελέγχου δέντρου (Ομαδοποίηση / Ανάπτυξη / Σύμπτυξη) */
+.tree-controls { display: flex; gap: 6px; flex-wrap: wrap; }
 .btn-mini {
     background: var(--primary-light);
     color: var(--primary);
@@ -211,32 +286,101 @@ select:focus, input[type="text"]:focus {
     cursor: pointer;
 }
 .btn-mini:hover { background: #dbeafe; }
+.btn-mini.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+.btn-mini.active:hover { background: var(--primary-hover); }
 
+/* Βασικά στυλ πινάκων */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-
-table.main-sections-table { table-layout: fixed; min-width: 780px; }
-table.main-sections-table col.col-eid { width: 58%; }
-table.main-sections-table col.col-tmima { width: 14%; }
-table.main-sections-table col.col-students { width: 12%; }
-table.main-sections-table col.col-lesson { width: 16%; }
-
 th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+
 th {
     background: var(--warning-bg);
     color: var(--warning-text);
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: 1.05rem;
+    padding: 15px 12px;
+    vertical-align: top;
     border-bottom: 2px solid #f59e0b;
     white-space: nowrap;
     position: sticky;
     top: 0;
     z-index: 2;
 }
+.th-sub {
+    display: block;
+    font-size: 0.80rem;
+    font-weight: 600;
+    color: #b45309;
+    margin-top: 4px;
+    letter-spacing: -0.1px;
+}
 
-/* Accordion Groups */
+/* Κύριος πίνακας Τμημάτων (σταθερά πλάτη στηλών) */
+table.main-sections-table { table-layout: fixed; min-width: 960px; }
+table.main-sections-table col.col-eid { width: 38%; }
+table.main-sections-table col.col-tmima { width: 16%; }
+table.main-sections-table col.col-teachers { width: 28%; }
+table.main-sections-table col.col-students { width: 18%; }
+
+/* Πίνακας Τμημάτων χωρίς ομαδοποίηση (επίπεδη προβολή) */
+table.main-sections-flat-table { table-layout: fixed; min-width: 1120px; }
+table.main-sections-flat-table th { font-size: 0.95rem; padding: 12px 8px; }
+table.main-sections-flat-table .th-sub { font-size: 0.74rem; white-space: normal; }
+table.main-sections-flat-table td { padding: 9px 8px; overflow-wrap: anywhere; word-break: break-word; }
+table.main-sections-flat-table th.col-center,
+table.main-sections-flat-table td.col-center,
+table.main-sections-flat-table tr.tmima-row td:first-child {
+    padding-left: 8px;
+    text-align: center;
+}
+table.main-sections-flat-table .click-pill {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+/* Λίστα εκπαιδευτικών στη στήλη Εκπαιδευτικοί της καρτέλας Τμήματα */
+.section-teachers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.section-teacher-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.74rem;
+    line-height: 1.22;
+}
+.section-teacher-link {
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.section-teacher-link:hover {
+    text-decoration: underline;
+}
+.badge-eae-inline {
+    background: #16a34a;
+    color: #ffffff;
+    border: 1px solid #15803d;
+    font-size: 0.64rem;
+    padding: 1px 5px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* ============================================================
+   8. ΟΜΑΔΟΠΟΙΗΣΕΙΣ ACCORDION (ΠΔΕ -> ΔΔΕ -> ΕΠΑΛ) & ΓΡΑΜΜΕΣ
+   ============================================================ */
 tr.group-pde, tr.group-dde, tr.group-epal { cursor: pointer; user-select: none; }
 
+/* Επίπεδο 1: ΠΔΕ */
 tr.group-pde td {
     background: #dbeafe;
     color: var(--primary-dark);
@@ -248,6 +392,7 @@ tr.group-pde td {
 tr.group-pde:hover td { background: #bfdbfe; }
 tr.group-pde .group-badge { background: var(--primary-dark); color: #ffffff; }
 
+/* Επίπεδο 2: ΔΔΕ */
 tr.group-dde td {
     background: var(--primary-dark);
     color: #ffffff;
@@ -258,6 +403,7 @@ tr.group-dde td {
 tr.group-dde:hover td { background: #172554; }
 tr.group-dde .group-badge { background: rgba(255, 255, 255, 0.18); color: #fff; }
 
+/* Επίπεδο 3: ΕΠΑΛ */
 tr.group-epal td {
     background: #3b82f6;
     color: #ffffff;
@@ -278,12 +424,64 @@ tr.group-epal .group-badge { background: #dbeafe; color: var(--primary-dark); }
     font-weight: 600;
 }
 
+/* Πλέγμα 3 στηλών για λωρίδα ομαδοποίησης με ενεργό κεντρικό φίλτρο */
+.group-bar-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+.group-bar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+.group-bar-center {
+    justify-self: center;
+    white-space: nowrap;
+}
+.group-bar-right {
+    justify-self: end;
+    white-space: nowrap;
+}
+.group-bar-right .group-badge {
+    float: none;
+    display: inline-block;
+}
+.group-filter-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+    white-space: nowrap;
+}
+@media (max-width: 850px) {
+    .group-bar-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+}
+
+/* Γραμμές αναλυτικών εγγραφών */
 tr.tmima-row td { background: #f8fafc; }
 tr.tmima-row td:first-child { padding-left: 38px; word-wrap: break-word; }
 tr.tmima-row:hover td { background: #eff6ff; }
 tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
 
-/* Interactive Pills */
+/* ============================================================
+   9. ΔΙΑΔΡΑΣΤΙΚΑ PILLS, BADGES & ΧΡΩΜΑΤΙΣΜΟΣ ΚΑΤΑΣΤΑΣΗΣ ΜΑΘΗΤΩΝ
+   ============================================================ */
 .click-pill {
     display: inline-block;
     padding: 4px 11px;
@@ -298,12 +496,42 @@ tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
 .aa-pill { background: #ffffff; color: var(--primary); border: 1px solid #93c5fd; }
 .aa-pill:hover { background: #dbeafe; }
 
-.seats-pill { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
-.seats-pill:hover { background: #dcfce7; }
-.seats-pill.seats-warn { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+/* Στοίχιση κωδικού Τμήματος (με ημέρα από κάτω) & πλήθους Εκπαιδευτικών */
+.tmima-cell-wrap {
+    display: inline-grid;
+    grid-template-columns: 74px 48px;
+    align-items: start;
+    gap: 5px;
+}
+.tmima-code-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.tmima-code-stack .aa-pill {
+    width: 100%;
+    text-align: center;
+}
+.tmima-code-stack .tmima-day-sub {
+    text-align: center;
+}
+.tea-count-pill {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+    font-size: 0.76rem;
+    padding: 3px 0;
+    margin-top: 2px;
+    text-align: center;
+}
+.tea-count-pill:hover { background: #bae6fd; }
+.tea-count-pill.tea-zero {
+    background: #fffbeb;
+    color: #b45309;
+    border-color: #fcd34d;
+}
 
-/* Στοίχιση Badges Μαθητών (Σύνολο / Διακοπές / ΕΝΕΕΓΥΛ) */
-/* Απόλυτη κάθετη στοίχιση 3 στηλών στη στήλη Μαθητές */
+/* Κάθετη στοίχιση 3 στηλών στη στήλη Μαθητές (Σύνολο / Διακοπές / ΕΝΕΕΓΥΛ) */
 .students-cell-wrap {
     display: inline-grid;
     grid-template-columns: 36px 52px 52px;
@@ -321,6 +549,7 @@ tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
     border: 1px solid #86efac;
     text-align: center;
     padding: 4px 0;
+    min-width: 34px;
 }
 .seats-pill:hover { background: #dcfce7; }
 .seats-pill.seats-warn { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
@@ -330,7 +559,8 @@ tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
     color: var(--danger);
     border: 1px solid #fca5a5;
     font-size: 0.76rem;
-    padding: 3px 0;
+    padding: 3px 7px;
+    min-width: 44px;
     text-align: center;
 }
 .seats-stop-pill:hover { background: #fee2e2; }
@@ -340,13 +570,17 @@ tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
     color: #166534;
     border: 1px solid #4ade80;
     font-size: 0.76rem;
-    padding: 3px 0;
+    padding: 3px 7px;
+    min-width: 44px;
     text-align: center;
 }
 .seats-eneegyl-pill:hover { background: #bbf7d0; }
 
-/* Ετικέτα & γραμμή ΕΝΕΕΓΥΛ μέσα στο Modal Μαθητών */
-/* Έντονος πράσινος χρωματισμός γραμμής για μαθητές ΕΝΕΕΓΥΛ */
+/* Ετικέτες κατάστασης (Ενεργός / Διακοπή / ΕΝΕΕΓΥΛ) */
+.badge { padding: 3px 9px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+.badge-ok { background: var(--success-bg); color: var(--success); }
+.badge-stop { background: var(--danger-bg); color: var(--danger); }
+
 .badge-eneegyl {
     background: #16a34a;
     color: #ffffff;
@@ -356,54 +590,144 @@ tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
     padding: 2px 8px;
     vertical-align: middle;
 }
+.badge-eae {
+    background: #16a34a;
+    color: #ffffff;
+    border: 1px solid #15803d;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    margin-top: 4px;
+    vertical-align: middle;
+}
+.status-badges-wrap {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+.status-badges-wrap .badge-eneegyl,
+.status-badges-wrap .badge-eae {
+    margin-left: 0;
+    margin-top: 0;
+}
 
+/* Χρωματισμός γραμμών μαθητών ΕΝΕΕΓΥΛ (πράσινο) & Διακοπής (κόκκινο) */
 tr.row-eneegyl td {
     background-color: #dcfce7 !important;
     border-bottom: 1px solid #86efac;
 }
-
 tr.row-eneegyl td:first-child {
     border-left: 5px solid #16a34a;
     font-weight: 700;
     color: #166534;
 }
+tr.row-eneegyl:hover td { background-color: #bbf7d0 !important; }
 
-tr.row-eneegyl:hover td {
-    background-color: #bbf7d0 !important;
+tr.row-stopped td {
+    background-color: #fef2f2 !important;
+    border-bottom: 1px solid #fecaca;
 }
-.seats-pill {
-    background: var(--success-bg);
-    color: var(--success);
-    border: 1px solid #86efac;
-    min-width: 34px;
+tr.row-stopped td:first-child {
+    border-left: 5px solid #dc2626;
+    font-weight: 700;
+    color: #991b1b;
+}
+tr.row-stopped:hover td { background-color: #fee2e2 !important; }
+
+/* Υπότιτλοι κελιών (Ειδικότητα & Ημέρα διδασκαλίας κάτω από κωδικό τμήματος) */
+.student-eid-sub {
+    display: inline-block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+}
+.tmima-day-sub {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.15;
+}
+
+/* ============================================================
+   10. ΣΤΑΘΕΡΟ ΠΛΑΤΟΣ ΠΙΝΑΚΩΝ ΜΑΘΗΤΕΥΟΜΕΝΩΝ (ΚΑΡΤΕΛΑ & MODAL)
+   ============================================================ */
+#studentsTabTable table.students-dir-table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 920px;
+}
+#studentsTabTable table.students-dir-table th {
+    font-size: 0.88rem;
+    padding: 11px 6px;
+}
+#studentsTabTable table.students-dir-table td {
+    font-size: 0.83rem;
+    padding: 8px 6px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+#studentsTabTable table.students-dir-table th:first-child,
+#studentsTabTable table.students-dir-table tr.tmima-row td:first-child,
+#studentsTabTable table.students-dir-table tbody tr:not(.group-pde):not(.group-dde):not(.group-epal) td:first-child {
+    padding-left: 6px;
     text-align: center;
 }
-.seats-pill:hover { background: #dcfce7; }
-.seats-pill.seats-warn { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
-
-.seats-stop-pill {
-    background: var(--danger-bg);
-    color: var(--danger);
-    border: 1px solid #fca5a5;
-    font-size: 0.76rem;
-    padding: 3px 7px;
-    min-width: 44px;
+#studentsTabTable table.students-dir-table th.col-center,
+#studentsTabTable table.students-dir-table td.col-center {
     text-align: center;
 }
-.seats-stop-pill:hover { background: #fee2e2; }
-
-.seats-eneegyl-pill {
-    background: #dcfce7;
-    color: #166534;
-    border: 1px solid #4ade80;
-    font-size: 0.76rem;
-    padding: 3px 7px;
-    min-width: 44px;
+#studentsTabTable table.students-dir-table tr.group-pde td,
+#studentsTabTable table.students-dir-table tr.group-dde td,
+#studentsTabTable table.students-dir-table tr.group-epal td {
+    padding: 9px 12px;
+    font-size: 0.92rem;
+    text-align: left;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+#studentsTabTable table.students-dir-table tr.group-dde td { padding-left: 16px; }
+#studentsTabTable table.students-dir-table tr.group-epal td { padding-left: 24px; }
+#studentsTabTable table.students-dir-table td.col-phone .contact-link { white-space: nowrap; }
+#studentsTabTable table.students-dir-table td.col-email .contact-link {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+#studentsTabTable table.students-dir-table .badge {
+    white-space: normal;
+    line-height: 1.25;
     text-align: center;
 }
-.seats-eneegyl-pill:hover { background: #bbf7d0; }
+#studentsTabTable table.students-dir-table .badge-eneegyl {
+    margin-left: 0;
+    padding: 1px 6px;
+    font-size: 0.68rem;
+}
 
-/* Ενεργά Links Επικοινωνίας */
+/* Πίνακας μαθητευομένων εντός του modal τμήματος */
+table.students-modal-table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 760px;
+}
+table.students-modal-table th {
+    font-size: 0.9rem;
+    padding: 11px 8px;
+}
+table.students-modal-table td {
+    font-size: 0.85rem;
+    padding: 9px 8px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+table.students-modal-table th.col-center,
+table.students-modal-table td.col-center {
+    text-align: center;
+}
+
+/* ============================================================
+   11. ΕΝΕΡΓΟΙ ΣΥΝΔΕΣΜΟΙ ΕΠΙΚΟΙΝΩΝΙΑΣ (ΤΗΛΕΦΩΝΑ, EMAIL, 2η ΕΙΔ.)
+   ============================================================ */
 .contact-link {
     color: inherit;
     text-decoration: none;
@@ -422,6 +746,18 @@ tr.row-eneegyl:hover td {
 }
 .teacher-contact a { color: var(--primary); white-space: nowrap; }
 
+.second-eid {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #b45309;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin-top: 4px;
+}
+
 .epal-contact-info {
     display: inline-flex;
     flex-wrap: wrap;
@@ -437,8 +773,38 @@ tr.row-eneegyl:hover td {
     padding: 2px 8px;
     border-radius: 5px;
 }
+.epal-group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.epal-group-header .group-badge {
+    float: none;
+    flex-shrink: 0;
+}
+.epal-group-main {
+    min-width: 0;
+}
+.epal-group-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+.epal-director-sub {
+    margin-left: 22px;
+    margin-top: 2px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: #dbeafe;
+    letter-spacing: 0.1px;
+}
 
-/* Modal */
+/* ============================================================
+   12. ΠΑΡΑΘΥΡΑ ΛΕΠΤΟΜΕΡΕΙΩΝ (MODALS) & ΜΠΑΡΑ ΣΤΟΙΧΕΙΩΝ ΤΜΗΜΑΤΟΣ
+   ============================================================ */
 .modal-overlay {
     position: fixed;
     inset: 0;
@@ -461,6 +827,32 @@ tr.row-eneegyl:hover td {
     overflow: hidden;
     border: 1px solid var(--border);
 }
+.modal-box.modal-compact { max-width: 560px; }
+
+.author-modal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.author-modal-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.author-modal-photo {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #93c5fd;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(30, 64, 175, 0.16);
+    flex-shrink: 0;
+}
+.author-modal-name-box {
+    flex: 1;
+}
+
 .modal-header {
     display: flex;
     justify-content: space-between;
@@ -484,11 +876,61 @@ tr.row-eneegyl:hover td {
 .modal-close-btn:hover { background: #b91c1c; }
 .modal-body { padding: 20px; overflow-y: auto; }
 
-.badge { padding: 3px 9px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
-.badge-ok { background: var(--success-bg); color: var(--success); }
-.badge-stop { background: var(--danger-bg); color: var(--danger); }
+/* Μπάρα σύνοψης τμήματος στο modal (Ημέρα, Μ.Ο. Ηλικίας, Άνδρες/Γυναίκες, Διακοπές, ΕΝΕΕΓΥΛ) */
+.section-modal-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.modal-day-pill,
+.modal-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border: 1px solid #93c5fd;
+    border-left: 4px solid var(--primary);
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-size: 0.84rem;
+}
+.modal-age-pill {
+    background: #fffbeb;
+    color: #92400e;
+    border-color: #fcd34d;
+    border-left-color: #f59e0b;
+}
+.modal-male-pill {
+    background: #f0f9ff;
+    color: #0369a1;
+    border-color: #7dd3fc;
+    border-left-color: #0284c7;
+}
+.modal-female-pill {
+    background: #f0fdfa;
+    color: #115e59;
+    border-color: #5eead4;
+    border-left-color: #0d9488;
+}
+.modal-stop-pill {
+    background: var(--danger-bg);
+    color: #991b1b;
+    border-color: #fca5a5;
+    border-left-color: #dc2626;
+}
+.modal-eneegyl-pill {
+    background: var(--success-bg);
+    color: #166534;
+    border-color: #86efac;
+    border-left-color: #16a34a;
+}
+
 .empty-msg { color: var(--muted); font-style: italic; padding: 15px 0; text-align: center; }
 
+/* Προεπισκόπηση εικόνας ταμπλό στατιστικών (Canvas) */
 .stats-canvas-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .stats-canvas-wrap canvas {
     max-width: 100%;
@@ -498,10 +940,9 @@ tr.row-eneegyl:hover td {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-
-
-
-/* Κλικ σε Μαθητή & Καρτέλα Στοιχείων */
+/* ============================================================
+   13. ΚΑΡΤΕΛΕΣ ΑΝΑΛΥΤΙΚΩΝ ΣΤΟΙΧΕΙΩΝ ΜΑΘΗΤΗ & ΕΚΠΑΙΔΕΥΤΙΚΟΥ
+   ============================================================ */
 .student-link {
     background: none;
     border: none;
@@ -534,6 +975,13 @@ tr.row-eneegyl:hover td {
     grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
     gap: 12px;
 }
+.teacher-modal-subtitle {
+    margin: 20px 0 10px 0;
+    font-size: 1rem;
+    color: var(--primary-dark);
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 6px;
+}
 .detail-box {
     background: linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
     border: 1px solid #d4e3f8;
@@ -560,54 +1008,86 @@ tr.row-eneegyl:hover td {
     word-break: break-word;
 }
 
-
-
-
-/* Βελτιωμένη Εκτύπωση */
-@media print {
-    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    .single-upload-box, .controls, .tree-controls, .modal-overlay { display: none !important; }
-    body { background: #fff; padding: 0; }
-    .card { box-shadow: none; border: none; padding: 0; }
-    th { position: static; }
-    tr.group-pde, tr.group-dde, tr.group-epal, tr.tmima-row { break-inside: avoid; }
-}
-
-
-
-/* Μπάρα Καρτελών (Tabs) */
-.tabs-nav {
+/* ============================================================
+   14. ΠΑΡΑΘΥΡΟ ΑΝΑΜΟΝΗΣ ΦΟΡΤΩΣΗΣ (LOADING OVERLAY)
+   ============================================================ */
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 2000;
     display: flex;
-    gap: 8px;
-    margin-bottom: 18px;
-    border-bottom: 2px solid var(--border);
-    padding-bottom: 0;
-    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
 }
-.tab-btn {
-    background: #e2e8f0;
-    color: var(--text);
+.loading-box {
+    background: #ffffff;
     border: 1px solid var(--border);
-    border-bottom: none;
-    padding: 10px 20px;
-    border-radius: 10px 10px 0 0;
-    font-weight: 700;
-    font-size: 0.92rem;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
+    border-top: 5px solid var(--primary);
+    border-radius: 14px;
+    padding: 28px 34px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
 }
-.tab-btn:hover { background: #cbd5e1; }
-.tab-btn.active {
-    background: var(--primary);
-    color: #ffffff;
-    border-color: var(--primary);
+.loading-spinner {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 16px auto;
+    border: 4px solid #dbeafe;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: loadingSpin 0.85s linear infinite;
 }
-.tab-pane { display: none; }
-.tab-pane.active { display: block; }
+@keyframes loadingSpin {
+    to { transform: rotate(360deg); }
+}
+.loading-box h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.1rem;
+    color: var(--primary-dark);
+}
+.loading-box p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.45;
+    word-break: break-word;
+}
 
-.settings-hint { color: var(--muted); font-size: 0.88rem; margin: 8px 0 0 0; }
-.help-list { line-height: 1.8; color: var(--text); padding-left: 20px; }
-.help-list li { margin-bottom: 8px; }
+/* ============================================================
+   15. ΚΑΡΤΕΛΕΣ «ΟΔΗΓΙΕΣ» & «ΠΕΡΙ»
+   ============================================================ */
+.help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 14px;
+}
+.help-box {
+    background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 14px 18px;
+}
+.help-box h3 {
+    margin: 0 0 10px 0;
+    font-size: 1rem;
+    color: var(--primary-dark);
+}
+.help-box ul {
+    margin: 0;
+    padding-left: 18px;
+    line-height: 1.65;
+    font-size: 0.9rem;
+    color: var(--text);
+}
+.help-box li { margin-bottom: 6px; }
+.help-box li:last-child { margin-bottom: 0; }
+
 .about-card p { line-height: 1.6; color: var(--text); }
 .about-author-box {
     margin-top: 16px;
@@ -617,8 +1097,184 @@ tr.row-eneegyl:hover td {
     border-radius: 8px;
     color: var(--primary-dark);
 }
+.about-contact-panel {
+    margin-top: 20px;
+    max-width: 560px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+.about-contact-panel-header {
+    padding: 13px 18px;
+    background: var(--primary);
+    color: #ffffff;
+}
+.about-contact-panel-header h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    color: #ffffff;
+}
+.about-contact-panel-body {
+    padding: 18px;
+}
 
+/* ============================================================
+   16. ΚΑΝΟΝΕΣ ΕΚΤΥΠΩΣΗΣ / ΕΞΑΓΩΓΗΣ PDF (@media print)
+   ============================================================ */
+@media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .single-upload-box, .controls, .tree-controls, .modal-overlay, .loading-overlay, .december-festive-bg, .festive-banner-pill { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: none; padding: 0; }
+    th { position: static; }
+    tr.group-pde, tr.group-dde, tr.group-epal, tr.tmima-row { break-inside: avoid; }
+}
 
+/* ============================================================
+   17. ΕΟΡΤΑΣΤΙΚΟ ΕΦΕ ΔΕΚΕΜΒΡΙΟΥ (12ος ΜΗΝΑΣ - ON/OFF)
+   ============================================================ */
+body.is-december {
+    background:
+        radial-gradient(circle at 10% 10%, rgba(96, 165, 250, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 90% 8%, rgba(250, 204, 21, 0.30) 0%, transparent 38%),
+        radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.10) 0%, transparent 45%),
+        var(--bg);
+}
+body.is-december .page-header-banner {
+    border: 1px solid rgba(254, 240, 138, 0.45);
+    box-shadow: 0 6px 22px rgba(30, 58, 138, 0.28), 0 0 18px rgba(147, 197, 253, 0.3);
+}
+body.is-december .page-header-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle at 10% 25%, rgba(255, 255, 255, 0.75) 2px, transparent 3px),
+        radial-gradient(circle at 24% 75%, rgba(254, 240, 138, 0.85) 2.5px, transparent 3.5px),
+        radial-gradient(circle at 42% 20%, rgba(255, 255, 255, 0.7) 2px, transparent 3px),
+        radial-gradient(circle at 58% 80%, rgba(254, 240, 138, 0.8) 2.2px, transparent 3.2px),
+        radial-gradient(circle at 75% 28%, rgba(255, 255, 255, 0.8) 2.5px, transparent 3.5px),
+        radial-gradient(circle at 88% 70%, rgba(254, 240, 138, 0.85) 2px, transparent 3px),
+        radial-gradient(circle at 95% 22%, rgba(255, 255, 255, 0.75) 2px, transparent 3px);
+    animation: festiveTwinkle 3.2s ease-in-out infinite alternate;
+}
 
+/* Κεντρικό πλαίσιο εορταστικής ετικέτας & τρέχουσας ημερομηνίας/ώρας στην επικεφαλίδα */
+.header-center-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+.header-live-clock {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: #dbeafe;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    text-align: center;
+}
 
+/* Κουμπί On/Off «Καλές Γιορτές!» / «Καλή Χρονιά!» */
+.festive-banner-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.24), rgba(253, 224, 71, 0.16));
+    color: #fef9c3;
+    border: 1px solid rgba(253, 224, 71, 0.55);
+    border-radius: 999px;
+    padding: 6px 15px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-family: inherit;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 10px rgba(250, 204, 21, 0.22);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.festive-banner-pill:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.34), rgba(253, 224, 71, 0.24));
+    box-shadow: 0 4px 14px rgba(250, 204, 21, 0.32);
+}
+.festive-banner-pill:active { transform: scale(0.97); }
 
+.festive-toggle-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+    display: inline-block;
+}
+.festive-banner-pill.is-off {
+    background: rgba(15, 23, 42, 0.24);
+    color: #cbd5e1;
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: none;
+    opacity: 0.78;
+}
+.festive-banner-pill.is-off .festive-toggle-dot {
+    background: #94a3b8;
+    box-shadow: none;
+}
+
+/* Κατάσταση OFF του εορταστικού εφέ */
+body.is-december.festive-off { background: var(--bg); }
+body.is-december.festive-off .page-header-banner {
+    border: none;
+    box-shadow: 0 4px 14px rgba(30, 58, 138, 0.2);
+}
+body.is-december.festive-off .page-header-banner::before,
+body.is-december.festive-off .december-festive-bg {
+    display: none;
+}
+
+@keyframes festiveTwinkle {
+    0% { opacity: 0.45; }
+    100% { opacity: 1; }
+}
+
+/* Χιονόπτωση & χρυσά αστεράκια */
+.december-festive-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 900;
+}
+.festive-flake {
+    position: absolute;
+    top: -36px;
+    color: #3b82f6;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 10px rgba(96, 165, 250, 0.65);
+    opacity: var(--flake-opacity, 0.6);
+    user-select: none;
+    will-change: transform;
+    animation: festiveFall var(--fall-dur, 14s) linear var(--fall-delay, 0s) infinite;
+}
+.festive-flake.flake-gold {
+    color: #f59e0b;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 10px rgba(250, 204, 21, 0.75);
+}
+.festive-flake.flake-ice {
+    color: #0ea5e9;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.95), 0 0 12px rgba(56, 189, 248, 0.7);
+}
+@keyframes festiveFall {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50% { transform: translate3d(var(--drift-x, 30px), 52vh, 0) rotate(180deg); }
+    100% { transform: translate3d(0, 108vh, 0) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .festive-flake,
+    body.is-december .page-header-banner::before {
+        animation: none;
+    }
+}
