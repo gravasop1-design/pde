@@ -4,16 +4,16 @@
    ΠΙΝΑΚΑΣ ΠΕΡΙΕΧΟΜΕΝΩΝ:
      0. Έλεγχος Ημερομηνίας Λήξης Εφαρμογής
      1. Κεντρική Κατάσταση (State) & Ρυθμίσεις Αρχείων Excel
-     2. Βοηθητικές Συναρτήσεις (Κείμενο, ΠΔΕ, Ημερομηνίες, Ηλικία, CSV, UI)
+     2. Βοηθητικές Συναρτήσεις (Κείμενο, ΠΔΕ, Ημερομηνίες, Ηλικία, UI)
      3. Ενσωματωμένος Αναγνώστης Αρχείων .xlsx (Parser)
      4. Φόρτωση, Διασύνδεση & Ευρετηρίαση Δεδομένων
      5. Φιλτράρισμα & Αλληλεξαρτώμενα Dropdowns (Καρτέλα Τμήματα)
-     6. Απεικόνιση Ιεραρχικού Πίνακα Τμημάτων & Μπάρας Στατιστικών
+     6. Απεικόνιση Ιεραρχικού Πίνακα Τμημάτων
      7. Διαχείριση Ομάδων Accordion, Modals & Εορταστικού Εφέ
-     8. Event Listeners (Εκκίνηση, Φόρτωση, Φίλτρα, Εξαγωγές & Modals)
-     9. Δημιουργία Εικόνας Στατιστικού Ταμπλό (.png HD 2x)
-    10. Καρτέλα Εκπαιδευτικών (Κατάλογος, Ομαδοποίηση, Καρτέλα & CSV)
-    11. Καρτέλα Μαθητευομένων (Κατάλογος, Φίλτρα, Ομαδοποίηση & CSV)
+     8. Event Listeners (Εκκίνηση, Φόρτωση, Φίλτρα, Εκτύπωση & Modals)
+     9. Στατιστικό Ταμπλό (Υπολογισμός, Καρτέλα Στατιστικών & Εικόνα .png HD 2x)
+    10. Καρτέλα Εκπαιδευτικών (Κατάλογος, Ομαδοποίηση & Καρτέλα)
+    11. Καρτέλα Μαθητευομένων (Κατάλογος, Φίλτρα & Ομαδοποίηση)
     12. Εναλλαγή Καρτελών Πλοήγησης (Tabs)
    ============================================================ */
 
@@ -293,6 +293,31 @@ function isTeacherEae(r) {
     return false;
 }
 
+// Επιστροφή κανονικοποιημένου κειμένου της στήλης «Τύπος» ανάθεσης
+function getAssignmentTypeNorm(r) {
+    if (!r) return '';
+    const rawType = cleanKey(r['Τύπος'] || r['ΤΥΠΟΣ']) || getColByKeywords(r, ['τυπο']);
+    return normalizeText(rawType).replace(/ς/g, 'σ');
+}
+
+// Έλεγχος αν η γραμμή ανάθεσης αφορά «Αποχώρηση» (ή «Αναχώρηση») εκπαιδευτικού
+function isAssignmentDeparture(r) {
+    const t = getAssignmentTypeNorm(r);
+    return t.includes('αποχωρησ') || t.includes('αναχωρησ');
+}
+
+// Έλεγχος αν η γραμμή ανάθεσης αφορά «Τροποποίηση Ανάθεσης»
+function isAssignmentModification(r) {
+    const t = getAssignmentTypeNorm(r);
+    return t.includes('τροποποιησ');
+}
+
+// Έλεγχος αν η γραμμή ανάθεσης αφορά «Αρχική Ανάθεση»
+function isAssignmentInitial(r) {
+    const t = getAssignmentTypeNorm(r);
+    return t.includes('αρχικ') || t === 'αναθεση';
+}
+
 // Εύρεση ονοματεπωνύμου Διευθυντή ΕΠΑΛ από γραμμή του αρχείου Τμήματα.xlsx
 function extractEpalDirector(r) {
     if (!r) return '';
@@ -330,7 +355,7 @@ function extractEpalDirector(r) {
     return fallback;
 }
 
-// --- 2.3. Κατάσταση Φόρτωσης, Παράθυρο Αναμονής & Εξαγωγή CSV ---
+// --- 2.3. Κατάσταση Φόρτωσης & Παράθυρο Αναμονής ---
 
 // Ενημέρωση ένδειξης κατάστασης φόρτωσης αρχείου στην καρτέλα Ρυθμίσεις
 function updateFileStatus(index, label, count, isOk = true) {
@@ -358,21 +383,6 @@ function hideLoadingOverlay() {
 
 // Παραχώρηση ενός animation frame ώστε να ζωγραφιστεί το UI πριν από βαριά επεξεργασία
 const waitForNextPaint = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
-
-// Δημιουργία και λήψη αρχείου CSV (UTF-8 με BOM και διαχωριστικό ';')
-function downloadCsvFile(filename, headers, rows) {
-    const csvRows = rows.map(row =>
-        row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')
-    );
-    const csvContent = '\uFEFF' + [headers.join(';'), ...csvRows].join('\r\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-}
 
 // ============================================================
 // 3. ΕΝΣΩΜΑΤΩΜΕΝΟΣ ΑΝΑΓΝΩΣΤΗΣ ΑΡΧΕΙΩΝ .XLSX (PARSER)
@@ -742,6 +752,8 @@ function rebuildData() {
     buildStudentsDirectory();
     populateFilterDropdowns();
     applyFilter();
+    populateStatsFilterDropdowns();
+    renderStatsTab();
 }
 
 // ============================================================
@@ -825,41 +837,10 @@ function applyFilter() {
 }
 
 // ============================================================
-// 6. ΑΠΕΙΚΟΝΙΣΗ ΙΕΡΑΡΧΙΚΟΥ ΠΙΝΑΚΑ ΤΜΗΜΑΤΩΝ & ΜΠΑΡΑΣ ΣΤΑΤΙΣΤΙΚΩΝ
+// 6. ΑΠΕΙΚΟΝΙΣΗ ΙΕΡΑΡΧΙΚΟΥ ΠΙΝΑΚΑ ΤΜΗΜΑΤΩΝ
 // ============================================================
 
-// Ενημέρωση των 7 συγκεντρωτικών δεικτών (KPI) πάνω από τα φίλτρα
-function updateStatsBar(list) {
-    const bar = document.getElementById('statsBar');
-    if (!bar) return;
-
-    if (state.allSections.length === 0) {
-        bar.style.display = 'none';
-        return;
-    }
-
-    bar.style.display = 'grid';
-    const uniqueTeachers = new Set();
-    let totalStudents = 0;
-
-    list.forEach(sec => {
-        totalStudents += sec.stuCount;
-        (state.teachersBySection.get(sec.id) || []).forEach(t => {
-            const key = normalizeAm(t['ΑΜ']) || normalizeText(t['Εκπαιδευτικός']);
-            if (key) uniqueTeachers.add(key);
-        });
-    });
-
-    document.getElementById('statPde').textContent = new Set(list.map(x => x.pde)).size;
-    document.getElementById('statDde').textContent = new Set(list.map(x => x.dde)).size;
-    document.getElementById('statEpal').textContent = new Set(list.map(x => `${x.dde}||${x.epal}`)).size;
-    document.getElementById('statEid').textContent = new Set(list.map(x => x.eid)).size;
-    document.getElementById('statTmimata').textContent = list.length;
-    document.getElementById('statTeachers').textContent = uniqueTeachers.size;
-    document.getElementById('statStudents').textContent = totalStudents;
-}
-
-// Δημιουργία λίστας εκπαιδευτικών τμήματος με ένδειξη ΕΑΕ
+// Δημιουργία λίστας εκπαιδευτικών τμήματος με ένδειξη τύπου ανάθεσης (⚪/🟢/🔴) & ΕΑΕ
 function buildSectionTeachersHtml(tmimaId) {
     const rawTeachers = state.teachersBySection.get(tmimaId) || [];
     if (!rawTeachers.length) return '—';
@@ -873,10 +854,25 @@ function buildSectionTeachersHtml(tmimaId) {
 
         const mapKey = key || name;
         const eae = isTeacherEae(t);
+        const initial = isAssignmentInitial(t);
+        const modification = isAssignmentModification(t);
+        const departure = isAssignmentDeparture(t);
+
         if (!uniqMap.has(mapKey)) {
-            uniqMap.set(mapKey, { key, name: name || '—', isEae: eae });
-        } else if (eae) {
-            uniqMap.get(mapKey).isEae = true;
+            uniqMap.set(mapKey, {
+                key,
+                name: name || '—',
+                isEae: eae,
+                hasInitial: initial,
+                hasModification: modification,
+                hasDeparture: departure
+            });
+        } else {
+            const entry = uniqMap.get(mapKey);
+            if (eae) entry.isEae = true;
+            if (initial) entry.hasInitial = true;
+            if (modification) entry.hasModification = true;
+            if (departure) entry.hasDeparture = true;
         }
     });
 
@@ -888,10 +884,17 @@ function buildSectionTeachersHtml(tmimaId) {
         const nameHtml = t.key
             ? `<button type="button" class="student-link section-teacher-link" data-teacher-details-key="${escapeHTML(t.key)}" data-back-tmima="${safeTmima}">${escapeHTML(t.name)}</button>`
             : `<span>${escapeHTML(t.name)}</span>`;
+
+        const dots = [];
+        if (t.hasInitial) dots.push('<span class="section-assign-dot" title="Αρχική Ανάθεση">⚪</span>');
+        if (t.hasModification) dots.push('<span class="section-assign-dot" title="Τροποποίηση Ανάθεσης">🟢</span>');
+        if (t.hasDeparture) dots.push('<span class="section-assign-dot" title="Αποχώρηση">🔴</span>');
+        const dotsHtml = dots.length ? `<span class="section-teacher-dots">${dots.join('')}</span>` : '';
+
         const eaeTag = t.isEae
             ? `<span class="badge badge-eae-inline" title="Εκπαιδευτικός Ειδικής Αγωγής (ΕΑΕ)">ΕΑΕ</span>`
             : '';
-        return `<div class="section-teacher-item">${nameHtml}${eaeTag}</div>`;
+        return `<div class="section-teacher-item">${nameHtml}${dotsHtml}${eaeTag}</div>`;
     }).join('');
 
     return `<div class="section-teachers-list">${itemsHtml}</div>`;
@@ -963,7 +966,6 @@ function renderSectionRowHtml(item, { grouped, extraClasses = [] }) {
 // Απόδοση του πίνακα τμημάτων (ομαδοποιημένη ΠΔΕ -> ΔΔΕ -> ΕΠΑΛ ή επίπεδη προβολή)
 function renderGroupedTable(list) {
     _syncLayoutState();
-    updateStatsBar(list);
 
     const card = document.getElementById('allSectionsCard');
     const wrap = document.getElementById('allSectionsTable');
@@ -1429,15 +1431,24 @@ function buildSectionDayBarHtml(sec, students = []) {
     return `<div class="section-modal-meta">${pills.join('')}</div>`;
 }
 
-// Modal αναθέσεων εκπαιδευτικών για επιλεγμένο τμήμα
-function showTeachers(tmimaId) {
-    const sec = state.allSections.find(s => s.id === tmimaId);
-    const subtitle = sec ? ` — ${sec.epal} (${sec.eid})` : '';
+// Δημιουργία πίνακα αναθέσεων εκπαιδευτικών για επιλεγμένο τμήμα
+function buildSectionTeachersTableHtml(tmimaId) {
     const teachers = state.teachersBySection.get(tmimaId) || [];
-    const students = state.studentsBySection.get(tmimaId) || [];
-    const dayBarHtml = buildSectionDayBarHtml(sec, students);
+    if (teachers.length === 0) {
+        return '<div class="empty-msg">Δεν βρέθηκαν αναθέσεις εκπαιδευτικών για αυτό το τμήμα (ή δεν έχει φορτωθεί το 2ο αρχείο).</div>';
+    }
 
-    const bodyHtml = dayBarHtml + (teachers.length > 0 ? `
+    // Εκπαιδευτικοί που έχουν «Αποχώρηση» ή «Τροποποίηση Ανάθεσης» στο συγκεκριμένο τμήμα
+    const departedTeacherKeys = new Set();
+    const modifiedTeacherKeys = new Set();
+    teachers.forEach(t => {
+        const key = normalizeAm(cleanKey(t['ΑΜ'])) || normalizeText(cleanKey(t['Εκπαιδευτικός']));
+        if (!key) return;
+        if (isAssignmentDeparture(t)) departedTeacherKeys.add(key);
+        else if (isAssignmentModification(t)) modifiedTeacherKeys.add(key);
+    });
+
+    return `
         <div class="table-wrap">
             <table>
                 <thead>
@@ -1451,6 +1462,9 @@ function showTeachers(tmimaId) {
                         const rawAm = cleanKey(t['ΑΜ']);
                         const tName = cleanKey(t['Εκπαιδευτικός']);
                         const teacherKey = normalizeAm(rawAm) || normalizeText(tName);
+                        const isDeparted = Boolean((teacherKey && departedTeacherKeys.has(teacherKey)) || isAssignmentDeparture(t));
+                        const isModified = !isDeparted && Boolean((teacherKey && modifiedTeacherKeys.has(teacherKey)) || isAssignmentModification(t));
+                        const rowClass = isDeparted ? ' class="row-stopped"' : (isModified ? ' class="row-eneegyl"' : '');
                         const info = state.teachersInfoByAm.get(normalizeAm(rawAm)) || state.teachersInfoByName.get(normalizeText(tName));
                         const contactParts = [];
                         if (info?.phone) {
@@ -1476,7 +1490,7 @@ function showTeachers(tmimaId) {
                             : `<strong>${escapeHTML(tName)}</strong>`;
 
                         return `
-                            <tr>
+                            <tr${rowClass}>
                                 <td>${nameHtml}${contactHtml}</td>
                                 <td>${escapeHTML(t['Κλάδος'])}${secondEidHtml}${eaeHtml}</td>
                                 <td>${escapeHTML(t['Ιδιότητα'])}</td>
@@ -1491,9 +1505,19 @@ function showTeachers(tmimaId) {
                     }).join('')}
                 </tbody>
             </table>
-        </div>`
-        : '<div class="empty-msg">Δεν βρέθηκαν αναθέσεις εκπαιδευτικών για αυτό το τμήμα (ή δεν έχει φορτωθεί το 2ο αρχείο).</div>');
+        </div>
+    `;
+}
 
+// Modal αναθέσεων εκπαιδευτικών για επιλεγμένο τμήμα
+function showTeachers(tmimaId) {
+    const sec = state.allSections.find(s => s.id === tmimaId);
+    const subtitle = sec ? ` — ${sec.epal} (${sec.eid})` : '';
+    const teachers = state.teachersBySection.get(tmimaId) || [];
+    const students = state.studentsBySection.get(tmimaId) || [];
+    const dayBarHtml = buildSectionDayBarHtml(sec, students);
+
+    const bodyHtml = dayBarHtml + buildSectionTeachersTableHtml(tmimaId);
     openModal(`👨‍🏫 Αναθέσεις Εκπαιδευτικών — Τμήμα ${tmimaId} (${teachers.length})${subtitle}`, bodyHtml, tmimaId);
 }
 
@@ -1597,7 +1621,13 @@ function showStudents(tmimaId) {
         </div>`
         : '<div class="empty-msg">Δεν βρέθηκαν μαθητευόμενοι για αυτό το τμήμα (ή δεν έχει φορτωθεί το 3ο αρχείο).</div>');
 
-    openModal(`🎓 Μαθητευόμενοι — Τμήμα ${tmimaId} (${students.length})${subtitle}`, bodyHtml, tmimaId);
+    const teachers = state.teachersBySection.get(tmimaId) || [];
+    const teachersSectionHtml = `
+        <h3 class="teacher-modal-subtitle">👨‍🏫 Αναθέσεις Εκπαιδευτικών — Τμήμα ${escapeHTML(tmimaId)} (${teachers.length})</h3>
+        ${buildSectionTeachersTableHtml(tmimaId)}
+    `;
+
+    openModal(`🎓 Μαθητευόμενοι — Τμήμα ${tmimaId} (${students.length})${subtitle}`, bodyHtml + teachersSectionHtml, tmimaId);
 }
 
 // Άνοιγμα αναλυτικής καρτέλας μαθητευόμενου από τη λίστα τμήματος
@@ -1645,10 +1675,43 @@ function buildRecordDetailsGridHtml(recordObj, excludedFields = []) {
                 displayVal = `<a href="${escapeHTML(val)}" target="_blank" rel="noopener noreferrer" class="contact-link">🔗 ${escapeHTML(val)}</a>`;
             }
 
+            const toGreekMatch = (str) => normalizeText(str)
+                .replace(/ς/g, 'σ')
+                .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                .replace(/[a-z]/g, ch => ({
+                    a: 'α', b: 'β', e: 'ε', h: 'η', i: 'ι', k: 'κ',
+                    m: 'μ', n: 'ν', o: 'ο', p: 'ρ', t: 'τ', x: 'χ', y: 'υ', z: 'ζ'
+                }[ch] || ch));
+
+            const greekKey = toGreekMatch(key);
+            const compactKey = greekKey.replace(/[^α-ω0-9]/g, '');
+            const greekVal = toGreekMatch(val);
+            const isPositiveVal = Boolean(greekVal && greekVal !== 'οχι' && greekVal !== '0' && greekVal !== '-' && greekVal !== '—');
+
+            let boxExtraClass = '';
+            let boxInlineStyle = '';
+            let labelInlineStyle = '';
+            let valInlineStyle = '';
+
+            if (
+                ((compactKey.includes('ειδικησαγωγησ') || compactKey.includes('ειδικηαγωγη') || compactKey === 'εαε') && isPositiveVal) ||
+                (compactKey.includes('ενεεγυλ') && isPositiveVal)
+            ) {
+                boxExtraClass = ' detail-box-green';
+                boxInlineStyle = ' style="background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%); border-color: #4ade80; border-left-color: #16a34a;"';
+                labelInlineStyle = ' style="color: #15803d;"';
+                valInlineStyle = ' style="color: #166534; font-weight: 700;"';
+            } else if (compactKey.includes('διακοπ') && isPositiveVal) {
+                boxExtraClass = ' detail-box-red';
+                boxInlineStyle = ' style="background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%); border-color: #fca5a5; border-left-color: #dc2626;"';
+                labelInlineStyle = ' style="color: #b91c1c;"';
+                valInlineStyle = ' style="color: #991b1b; font-weight: 700;"';
+            }
+
             return `
-                <div class="detail-box">
-                    <div class="detail-label">${escapeHTML(key)}</div>
-                    <div class="detail-val">${displayVal}</div>
+                <div class="detail-box${boxExtraClass}"${boxInlineStyle}>
+                    <div class="detail-label"${labelInlineStyle}>${escapeHTML(key)}</div>
+                    <div class="detail-val"${valInlineStyle}>${displayVal}</div>
                 </div>
             `;
         }).join('');
@@ -1702,7 +1765,7 @@ function openStudentRecordModal(student, tmimaId = '') {
 
 // --- 7.4. Εορταστικό Εφέ Δεκεμβρίου / Ιανουαρίου & Ρολόι Επικεφαλίδας ---
 
-// Εμφάνιση τρέχουσας ημερομηνίας & ώρας στην επικεφαλίδα (κάτω από την εορταστική ετικέτα)
+// Εμφάνιση τρέχουσας ημερομηνίας & ώρας στην επικεφαλίδα (κάτω από το badge δημιουργού)
 function initHeaderLiveClock(container) {
     if (!container || container.querySelector('#headerLiveClock')) return;
 
@@ -1736,19 +1799,20 @@ function initHeaderLiveClock(container) {
 // Αρχικοποίηση χιονόπτωσης, κουμπιού On/Off («Καλές Γιορτές!» τον Δεκέμβριο, «Καλή Χρονιά!» τον Ιανουάριο) & ρολογιού
 function initDecemberFestiveEffect() {
     const headerFlex = document.querySelector('.header-top-flex');
-    const authorBadge = headerFlex?.querySelector('.author-badge');
-    let centerWrap = headerFlex?.querySelector('.header-center-meta') || null;
-    if (headerFlex && authorBadge && !centerWrap) {
-        centerWrap = document.createElement('div');
-        centerWrap.className = 'header-center-meta';
-        headerFlex.insertBefore(centerWrap, authorBadge);
-    }
+    const authorWrap = headerFlex?.querySelector('.header-author-meta') || headerFlex?.querySelector('.author-badge')?.parentElement || null;
 
     const currentMonth = new Date().getMonth(); // 11 = Δεκέμβριος, 0 = Ιανουάριος
     const isFestiveMonth = currentMonth === 11 || currentMonth === 0;
 
     if (isFestiveMonth) {
         document.body.classList.add('is-december');
+
+        let centerWrap = headerFlex?.querySelector('.header-center-meta') || null;
+        if (headerFlex && authorWrap && !centerWrap) {
+            centerWrap = document.createElement('div');
+            centerWrap.className = 'header-center-meta';
+            headerFlex.insertBefore(centerWrap, authorWrap);
+        }
 
         // 1. Χιονόπτωση & χρυσά αστεράκια
         if (!document.getElementById('decemberFestiveBg')) {
@@ -1824,12 +1888,12 @@ function initDecemberFestiveEffect() {
         }
     }
 
-    // 3. Τρέχουσα ημερομηνία & ώρα κάτω από την ετικέτα
-    initHeaderLiveClock(centerWrap);
+    // 3. Τρέχουσα ημερομηνία & ώρα κάτω από το badge δημιουργού
+    initHeaderLiveClock(authorWrap);
 }
 
 // ============================================================
-// 8. EVENT LISTENERS (ΕΚΚΙΝΗΣΗ, ΦΟΡΤΩΣΗ, ΦΙΛΤΡΑ, CSV & MODALS)
+// 8. EVENT LISTENERS (ΕΚΚΙΝΗΣΗ, ΦΟΡΤΩΣΗ, ΦΙΛΤΡΑ, ΕΚΤΥΠΩΣΗ & MODALS)
 // ============================================================
 
 // --- 8.1. Εκκίνηση εφαρμογής & φόρτωση αρχείων Excel ---
@@ -1941,71 +2005,7 @@ document.getElementById('resetFiltersBtn').addEventListener('click', () => {
     applyFilter();
 });
 
-// --- 8.3. Εξαγωγές CSV, Εκτύπωση & Έλεγχος Modals ---
-
-// Εξαγωγή CSV της τρέχουσας φιλτραρισμένης λίστας τμημάτων
-document.getElementById('exportCsvBtn').addEventListener('click', () => {
-    if (state.currentFiltered.length === 0) {
-        alert('Δεν υπάρχουν δεδομένα για εξαγωγή.');
-        return;
-    }
-
-    const headers = ['ΠΔΕ', 'ΔΔΕ', 'ΕΠΑΛ', 'Ειδικότητα', 'Τμήμα', 'Μαθητές', 'Διακοπές', 'Αναθέσεις Εκπ/κών', 'Μάθημα'];
-    const rows = state.currentFiltered.map(s => [
-        s.pde, s.dde, s.epal, s.eid, s.id, s.stuCount, s.stoppedCount, s.teaCount, s.day || ''
-    ]);
-
-    downloadCsvFile(`Τμηματα_Μαθητειας_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
-});
-
-// Εξαγωγή Αναλυτικού CSV (ανά τμήμα με όλους τους εκπαιδευτικούς & μαθητευόμενους)
-document.getElementById('exportFullCsvBtn').addEventListener('click', () => {
-    if (state.currentFiltered.length === 0) {
-        alert('Δεν υπάρχουν δεδομένα για εξαγωγή.');
-        return;
-    }
-
-    const headers = [
-        'ΠΔΕ', 'ΔΔΕ', 'ΕΠΑΛ', 'Ειδικότητα', 'Τμήμα', 'Ημέρα Διδασκαλίας',
-        'Ρόλος', 'Ονοματεπώνυμο', 'ΑΜ / Φύλο', 'Ηλικία', 'Κλάδος / Κατάσταση', 'Τηλέφωνο', 'Email'
-    ];
-    const rows = [];
-
-    state.currentFiltered.forEach(s => {
-        const teachers = state.teachersBySection.get(s.id) || [];
-        const students = state.studentsBySection.get(s.id) || [];
-
-        teachers.forEach(t => {
-            const rawAm = cleanKey(t['ΑΜ']);
-            const info = state.teachersInfoByAm.get(normalizeAm(rawAm)) || {};
-            rows.push([
-                s.pde, s.dde, s.epal, s.eid, s.id, s.day || '',
-                'Εκπαιδευτικός', t['Εκπαιδευτικός'] || '', rawAm, '',
-                `${t['Κλάδος'] || ''} (${t['Ιδιότητα'] || ''})`.trim(),
-                info.phone || '', info.email || ''
-            ]);
-        });
-
-        students.forEach(st => {
-            const stopped = isStudentStopped(st);
-            const gender = cleanKey(st['ΦΥΛΟ'] || st['Φύλο']) || getColByKeywords(st, ['φυλ']);
-            const age = getStudentAge(st);
-            rows.push([
-                s.pde, s.dde, s.epal, s.eid, s.id, s.day || '',
-                'Μαθητευόμενος', `${st['ΕΠΩΝΥΜΟ'] || ''} ${st['ΟΝΟΜΑ'] || ''}`.trim(), gender,
-                age ?? '',
-                stopped ? 'Διακοπή' : 'Ενεργός',
-                st['ΚΙΝΗΤΟ'] || st['ΤΗΛΕΦΩΝΟ'] || '', st['EMAIL'] || ''
-            ]);
-        });
-
-        if (teachers.length === 0 && students.length === 0) {
-            rows.push([s.pde, s.dde, s.epal, s.eid, s.id, s.day || '', 'Χωρίς εγγραφές', '', '', '', '', '', '']);
-        }
-    });
-
-    downloadCsvFile(`Αναλυτικη_Κατασταση_Μαθητειας_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
-});
+// --- 8.3. Εκτύπωση & Έλεγχος Modals ---
 
 document.getElementById('printBtn').addEventListener('click', () => window.print());
 document.getElementById('sectionsGroupedBtn')?.addEventListener('click', () => {
@@ -2059,18 +2059,11 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ============================================================
-// 9. ΔΗΜΙΟΥΡΓΙΑ ΕΙΚΟΝΑΣ ΣΤΑΤΙΣΤΙΚΟΥ ΤΑΜΠΛΟ (.PNG - HD 2x)
+// 9. ΣΤΑΤΙΣΤΙΚΟ ΤΑΜΠΛΟ (ΥΠΟΛΟΓΙΣΜΟΣ, ΚΑΡΤΕΛΑ ΣΤΑΤΙΣΤΙΚΩΝ & ΕΙΚΟΝΑ .PNG)
 // ============================================================
-// Δημιουργεί υψηλής ανάλυσης <canvas> με 8 KPIs, 2 μπάρες προόδου
-// και 16 κάρτες οπτικοποίησης (συμπεριλαμβανομένων των 4 καρτών Μ.Ο. Ηλικίας).
-function openStatsImageModal(customList = null) {
-    _syncLayoutState();
-    const list = Array.isArray(customList) ? customList : state.currentFiltered;
-    if (!list.length) {
-        alert('Δεν υπάρχουν δεδομένα για δημιουργία εικόνας.');
-        return;
-    }
 
+// Κοινός υπολογισμός όλων των στατιστικών δεικτών (8 KPIs, 2 μπάρες προόδου, 16 κάρτες)
+function computeStatsData(list, filterSubtitle = 'Συνολική Εικόνα (Όλες οι δομές)') {
     const pdeCount = new Set(list.map(x => x.pde)).size;
     const ddeCount = new Set(list.map(x => x.dde)).size;
     const epalCount = new Set(list.map(x => `${x.dde}||${x.epal}`)).size;
@@ -2124,8 +2117,8 @@ function openStatsImageModal(customList = null) {
 
         stus.forEach(s => {
             const g = normalizeText(cleanKey(s['ΦΥΛΟ'] || s['Φύλο']) || getColByKeywords(s, ['φυλ']));
-            if (g.startsWith('α')) menCount++;
-            else if (g.startsWith('γ')) womenCount++;
+            if (g.startsWith('α') || g === 'm' || g === 'male') menCount++;
+            else if (g.startsWith('γ') || g.startsWith('θ') || g === 'f' || g === 'female') womenCount++;
 
             // Ηλικία από ΗΜ/ΝΙΑ ΓΕΝΝΗΣΗΣ
             const age = getStudentAge(s);
@@ -2198,19 +2191,20 @@ function openStatsImageModal(customList = null) {
         });
     });
 
-
-
-
     const activeStudents = totalStudents - stoppedStudents;
     const avgStudents = tmimataCount > 0 ? (activeStudents / tmimataCount).toFixed(1) : '0';
     const avgHours = tmimataCount > 0 ? (totalHours / tmimataCount).toFixed(1) : '0';
     const avgAge = ageCount > 0 ? (ageSum / ageCount).toFixed(1) : '—';
-    const studentsPerTeacher = uniqueTeachers.size > 0 ? (activeStudents / uniqueTeachers.size).toFixed(1) : '0';
+    const uniqueTeachersCount = uniqueTeachers.size;
+    const studentsPerTeacher = uniqueTeachersCount > 0 ? (activeStudents / uniqueTeachersCount).toFixed(1) : '0';
     const multiSectionTeachers = Array.from(teacherSectionsMap.values()).filter(set => set.size > 1).length;
-    const avgAssignmentsPerTeacher = uniqueTeachers.size > 0
-        ? (Array.from(teacherSectionsMap.values()).reduce((s, set) => s + set.size, 0) / uniqueTeachers.size).toFixed(1)
+    const avgAssignmentsPerTeacher = uniqueTeachersCount > 0
+        ? (Array.from(teacherSectionsMap.values()).reduce((s, set) => s + set.size, 0) / uniqueTeachersCount).toFixed(1)
         : '0';
+    const avgHoursPerTeacher = uniqueTeachersCount > 0 ? (totalHours / uniqueTeachersCount).toFixed(1) : '0';
 
+    const actPct = totalStudents > 0 ? Math.round((activeStudents / totalStudents) * 100) : 0;
+    const stopPct = totalStudents > 0 ? (100 - actPct) : 0;
     const fillPct = totalApprovedSeats > 0 ? Math.min(100, Math.round((totalStudents / totalApprovedSeats) * 100)) : 0;
     const uniqueEidCount = eidMap.size;
     const eneegylPct = totalStudents > 0 ? ((eneegylStudents / totalStudents) * 100).toFixed(1) : '0';
@@ -2236,10 +2230,59 @@ function openStatsImageModal(customList = null) {
     const topEpalAvgAge = getTopAvgAge(epalAgeMap);
     const topEidAvgAge = getTopAvgAge(eidAgeMap);
 
-    const activeFilters = ['pdeFilter', 'ddeFilter', 'epalFilter', 'eidFilter']
-        .map(id => document.getElementById(id).value)
-        .filter(Boolean);
-    const filterSubtitle = activeFilters.length ? activeFilters.join('  •  ') : 'Συνολική Εικόνα (Όλες οι δομές)';
+    const kpis = [
+        { label: 'ΠΔΕ', val: pdeCount, color: '#1e40af' },
+        { label: 'ΔΔΕ', val: ddeCount, color: '#1e40af' },
+        { label: 'ΕΠΑΛ', val: epalCount, color: '#1e40af' },
+        { label: 'ΤΜΗΜΑΤΑ', val: tmimataCount, color: '#1e40af' },
+        { label: 'ΕΚΠ/ΚΟΙ', val: uniqueTeachersCount, color: '#0284c7' },
+        { label: 'ΜΑΘΗΤΕΣ', val: totalStudents, color: '#16a34a' },
+        { label: 'ΕΝΕΕΓΥΛ', val: eneegylStudents, color: '#15803d' },
+        { label: 'ΔΙΑΚΟΠΕΣ', val: stoppedStudents, color: '#dc2626' }
+    ];
+
+    const metrics6 = [
+        { label: 'Μέσος όρος ενεργών μαθητών / τμήμα', val: avgStudents, bg: '#eff6ff', col: '#1e40af' },
+        { label: 'Τμήματα με < 5 ενεργούς μαθητές', val: `${lowSectionsCount} (${tmimataCount ? Math.round((lowSectionsCount / tmimataCount) * 100) : 0}%)`, bg: '#fef2f2', col: '#dc2626' },
+        { label: 'Σύνολο διδακτικών ωρών αναθέσεων', val: `${Math.round(totalHours)} ώρες`, bg: '#f0f9ff', col: '#0369a1' },
+        { label: 'Μέσος όρος ωρών ανά τμήμα', val: `${avgHours} ώρες`, bg: '#f0fdf4', col: '#15803d' }
+    ];
+
+    const metrics9 = [
+        { label: 'Αναλογία ενεργών μαθητών / εκπ/κό', val: `${studentsPerTeacher} μαθητές`, bg: '#eff6ff', col: '#1e40af' },
+        { label: 'Εκπ/κοί με ανάθεση σε >1 τμήματα', val: `${multiSectionTeachers} (${uniqueTeachersCount ? Math.round((multiSectionTeachers / uniqueTeachersCount) * 100) : 0}%)`, bg: '#fffbeb', col: '#b45309' },
+        { label: 'Μέσος όρος τμημάτων ανά εκπ/κό', val: `${avgAssignmentsPerTeacher} τμήματα`, bg: '#f0f9ff', col: '#0369a1' },
+        { label: 'Μέσος όρος ωρών ανά εκπ/κό', val: `${avgHoursPerTeacher} ώρες`, bg: '#f0fdf4', col: '#15803d' }
+    ];
+
+    const metrics12 = [
+        { label: 'Διαφορετικές Ειδικότητες', val: `${uniqueEidCount} ειδικότητες`, bg: '#eff6ff', col: '#1e40af' },
+        { label: 'Ποσοστό Μαθητευομένων ΕΝΕΕΓΥΛ', val: `${eneegylStudents} (${eneegylPct}%)`, bg: '#f0fdf4', col: '#15803d' },
+        { label: 'Τμήματα χωρίς ανάθεση εκπ/κού', val: `${noTeacherSections} (${tmimataCount ? Math.round((noTeacherSections / tmimataCount) * 100) : 0}%)`, bg: '#fef2f2', col: '#dc2626' },
+        { label: 'Εγκεκριμένες αναθέσεις εκπ/κών', val: `${approvedAssignments} / ${totalAssignments} (${approvedAssignPct}%)`, bg: '#f0f9ff', col: '#0369a1' }
+    ];
+
+    return {
+        filterSubtitle,
+        totalStudents, activeStudents, stoppedStudents,
+        menCount, womenCount, totalApprovedSeats,
+        ageGroups, avgAge, actPct, stopPct, fillPct,
+        topEids, topDays, topPdes, topDdes, topEpals, topKladoi, topStopMonths,
+        topPdeAvgAge, topDdeAvgAge, topEpalAvgAge, topEidAvgAge,
+        kpis, metrics6, metrics9, metrics12
+    };
+}
+
+// Δημιουργεί υψηλής ανάλυσης <canvas> (HD 2x) από υπολογισμένα στατιστικά
+function buildStatsCanvas(stats) {
+    const {
+        filterSubtitle, totalStudents, activeStudents, stoppedStudents,
+        menCount, womenCount, totalApprovedSeats,
+        ageGroups, avgAge, actPct, stopPct, fillPct,
+        topEids, topDays, topPdes, topDdes, topEpals, topKladoi, topStopMonths,
+        topPdeAvgAge, topDdeAvgAge, topEpalAvgAge, topEidAvgAge,
+        kpis, metrics6, metrics9, metrics12
+    } = stats;
 
     const W = 1100, H = 2271, SCALE = 2;
     const canvas = document.createElement('canvas');
@@ -2274,17 +2317,6 @@ function openStatsImageModal(customList = null) {
     ctx.textAlign = 'left';
 
     // 8 KPIs
-    const kpis = [
-        { label: 'ΠΔΕ', val: pdeCount, color: '#1e40af' },
-        { label: 'ΔΔΕ', val: ddeCount, color: '#1e40af' },
-        { label: 'ΕΠΑΛ', val: epalCount, color: '#1e40af' },
-        { label: 'ΤΜΗΜΑΤΑ', val: tmimataCount, color: '#1e40af' },
-        { label: 'ΕΚΠ/ΚΟΙ', val: uniqueTeachers.size, color: '#0284c7' },
-        { label: 'ΜΑΘΗΤΕΣ', val: totalStudents, color: '#16a34a' },
-        { label: 'ΕΝΕΕΓΥΛ', val: eneegylStudents, color: '#15803d' },
-        { label: 'ΔΙΑΚΟΠΕΣ', val: stoppedStudents, color: '#dc2626' }
-    ];
-
     kpis.forEach((k, i) => {
         const x = 30 + i * 131, y = 102;
         ctx.fillStyle = '#ffffff';
@@ -2318,10 +2350,9 @@ function openStatsImageModal(customList = null) {
     ctx.fill();
     ctx.stroke();
 
-    const actPct = totalStudents ? Math.round((activeStudents / totalStudents) * 100) : 0;
     ctx.fillStyle = '#1e293b';
     ctx.font = 'bold 12px Segoe UI, sans-serif';
-    ctx.fillText(`Κατάσταση:  🟢 Ενεργοί ${activeStudents} (${actPct}%)   🔴 Διακοπές ${stoppedStudents} (${100 - actPct}%)`, 44, barBoxY + 21);
+    ctx.fillText(`Κατάσταση:  🟢 Ενεργοί ${activeStudents} (${actPct}%)   🔴 Διακοπές ${stoppedStudents} (${stopPct}%)`, 44, barBoxY + 21);
 
     ctx.fillStyle = '#fca5a5';
     ctx.beginPath();
@@ -2359,10 +2390,6 @@ function openStatsImageModal(customList = null) {
         ctx.roundRect(rightBarX + 14, barBoxY + 32, (halfW - 28) * (fillPct / 100), 16, 4);
         ctx.fill();
     }
-
-
-
-
 
     // Πλέγμα 12 Ομοιόμορφων Καρτών (4 σειρές x 3 κάρτες = 336x315)
     const cardW = 336, cardH = 315;
@@ -2544,20 +2571,10 @@ function openStatsImageModal(customList = null) {
         ctx.fillText(String(cnt), bx + bw + 8, y + 28);
     });
 
-
-
-
     // ΚΑΡΤΑ 6: Δείκτες Τμημάτων & Ωρών
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 14px Segoe UI, sans-serif';
     ctx.fillText('6. Δείκτες Τμημάτων & Ωρών', colXs.at(2) + 16, rowYs.at(1) + 26);
-
-    const metrics6 = [
-        { label: 'Μέσος όρος ενεργών μαθητών / τμήμα', val: avgStudents, bg: '#eff6ff', col: '#1e40af' },
-        { label: 'Τμήματα με < 5 ενεργούς μαθητές', val: `${lowSectionsCount} (${tmimataCount ? Math.round((lowSectionsCount / tmimataCount) * 100) : 0}%)`, bg: '#fef2f2', col: '#dc2626' },
-        { label: 'Σύνολο διδακτικών ωρών αναθέσεων', val: `${Math.round(totalHours)} ώρες`, bg: '#f0f9ff', col: '#0369a1' },
-        { label: 'Μέσος όρος ωρών ανά τμήμα', val: `${avgHours} ώρες`, bg: '#f0fdf4', col: '#15803d' }
-    ];
 
     metrics6.forEach((m, i) => {
         const my = rowYs.at(1) + 52 + i * 61;
@@ -2644,13 +2661,6 @@ function openStatsImageModal(customList = null) {
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 14px Segoe UI, sans-serif';
     ctx.fillText('9. Φόρτος & Εποπτεία Εκπαιδευτικών', colXs.at(2) + 16, rowYs.at(2) + 26);
-
-    const metrics9 = [
-        { label: 'Αναλογία ενεργών μαθητών / εκπ/κό', val: `${studentsPerTeacher} μαθητές`, bg: '#eff6ff', col: '#1e40af' },
-        { label: 'Εκπ/κοί με ανάθεση σε >1 τμήματα', val: `${multiSectionTeachers} (${uniqueTeachers.size ? Math.round((multiSectionTeachers / uniqueTeachers.size) * 100) : 0}%)`, bg: '#fffbeb', col: '#b45309' },
-        { label: 'Μέσος όρος τμημάτων ανά εκπ/κό', val: `${avgAssignmentsPerTeacher} τμήματα`, bg: '#f0f9ff', col: '#0369a1' },
-        { label: 'Μέσος όρος ωρών ανά εκπ/κό', val: `${uniqueTeachers.size ? (totalHours / uniqueTeachers.size).toFixed(1) : '0'} ώρες`, bg: '#f0fdf4', col: '#15803d' }
-    ];
 
     metrics9.forEach((m, i) => {
         const my = rowYs.at(2) + 52 + i * 61;
@@ -2739,13 +2749,6 @@ function openStatsImageModal(customList = null) {
     ctx.font = 'bold 14px Segoe UI, sans-serif';
     ctx.fillText('12. Ποιότητα, Εγκρίσεις & Κάλυψη', colXs.at(2) + 16, rowYs.at(3) + 26);
 
-    const metrics12 = [
-        { label: 'Διαφορετικές Ειδικότητες', val: `${uniqueEidCount} ειδικότητες`, bg: '#eff6ff', col: '#1e40af' },
-        { label: 'Ποσοστό Μαθητευομένων ΕΝΕΕΓΥΛ', val: `${eneegylStudents} (${eneegylPct}%)`, bg: '#f0fdf4', col: '#15803d' },
-        { label: 'Τμήματα χωρίς ανάθεση εκπ/κού', val: `${noTeacherSections} (${tmimataCount ? Math.round((noTeacherSections / tmimataCount) * 100) : 0}%)`, bg: '#fef2f2', col: '#dc2626' },
-        { label: 'Εγκεκριμένες αναθέσεις εκπ/κών', val: `${approvedAssignments} / ${totalAssignments} (${approvedAssignPct}%)`, bg: '#f0f9ff', col: '#0369a1' }
-    ];
-
     metrics12.forEach((m, i) => {
         const my = rowYs.at(3) + 52 + i * 61;
         ctx.fillStyle = m.bg;
@@ -2826,28 +2829,429 @@ function openStatsImageModal(customList = null) {
     // ΚΑΡΤΑ 16: Μ.Ο. Ηλικίας ανά Ειδικότητα (Top 5)
     drawAvgAgeCard(wideColXs[1], wideRowYs[1], '16. Μ.Ο. Ηλικίας ανά Ειδικότητα (Top 5)', topEidAvgAge, '#7c3aed');
 
-    const bodyHtml = `
-        <div class="stats-canvas-wrap">
-            <div id="canvasHost"></div>
-            <button type="button" class="btn btn-success" id="downloadPngBtn">💾 Λήψη Εικόνας Ταμπλό (.png)</button>
-        </div>
-    `;
-    openModal('📊 Αναλυτικό Ταμπλό Στατιστικών', bodyHtml, state.selectedTmimaId);
-    document.getElementById('canvasHost').appendChild(canvas);
+    return canvas;
+}
 
-    document.getElementById('downloadPngBtn').addEventListener('click', () => {
-        const link = document.createElement('a');
-        link.download = `Analytiko_Tamplo_Mathiteias_${new Date().toISOString().slice(0, 10)}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
+// --- 9.2. Καρτέλα Στατιστικών (Φίλτρα, Ζωντανό HTML/SVG Ταμπλό & Εξαγωγή PNG) ---
+
+function populateStatsFilterDropdowns() {
+    const pdeSel = document.getElementById('statsPdeFilter');
+    if (!pdeSel) return;
+    const pdes = Array.from(new Set(state.allSections.map(s => s.pde))).sort((a, b) => a.localeCompare(b, 'el'));
+    fillSelectOptions(pdeSel, pdes, '-- Όλες οι ΠΔΕ --', pdeSel.value);
+    updateStatsDependentDropdowns();
+}
+
+function updateStatsDependentDropdowns() {
+    const selectedPde = document.getElementById('statsPdeFilter')?.value || '';
+    const ddeSel = document.getElementById('statsDdeFilter');
+    const epalSel = document.getElementById('statsEpalFilter');
+    const eidSel = document.getElementById('statsEidFilter');
+    if (!ddeSel || !epalSel || !eidSel) return;
+
+    const byPde = selectedPde ? state.allSections.filter(s => s.pde === selectedPde) : state.allSections;
+    const ddes = Array.from(new Set(byPde.map(s => s.dde))).sort((a, b) => a.localeCompare(b, 'el'));
+    fillSelectOptions(ddeSel, ddes, '-- Όλες οι ΔΔΕ --', ddeSel.value);
+
+    const activeDde = ddeSel.value;
+    const byDde = activeDde ? byPde.filter(s => s.dde === activeDde) : byPde;
+    const epals = Array.from(new Set(byDde.map(s => s.epal))).sort((a, b) => a.localeCompare(b, 'el'));
+    fillSelectOptions(epalSel, epals, '-- Όλα τα ΕΠΑΛ --', epalSel.value);
+
+    const activeEpal = epalSel.value;
+    const byEpal = activeEpal ? byDde.filter(s => s.epal === activeEpal) : byDde;
+    const eids = Array.from(new Set(byEpal.map(s => s.eid))).sort((a, b) => a.localeCompare(b, 'el'));
+    fillSelectOptions(eidSel, eids, '-- Όλες οι Ειδικότητες --', eidSel.value);
+}
+
+function getStatsFilteredSections() {
+    const pdeVal = document.getElementById('statsPdeFilter')?.value || '';
+    const ddeVal = document.getElementById('statsDdeFilter')?.value || '';
+    const epalVal = document.getElementById('statsEpalFilter')?.value || '';
+    const eidVal = document.getElementById('statsEidFilter')?.value || '';
+    const statusVal = document.getElementById('statsStatusFilter')?.value || '';
+
+    return state.allSections.filter(s => {
+        if (pdeVal && s.pde !== pdeVal) return false;
+        if (ddeVal && s.dde !== ddeVal) return false;
+        if (epalVal && s.epal !== epalVal) return false;
+        if (eidVal && s.eid !== eidVal) return false;
+
+        if (statusVal === 'has_eneegyl' && s.eneegylCount === 0) return false;
+        if (statusVal === 'has_stopped' && s.stoppedCount === 0) return false;
+        if (statusVal === 'has_eae' && !s.hasEaeTeacher) return false;
+        if (statusVal === 'size_oligomeles' && !(s.stuCount < 8)) return false;
+        if (statusVal === 'size_plires_mikro' && !(s.stuCount > 7 && s.stuCount < 13)) return false;
+        if (statusVal === 'size_plires_megalo' && !(s.stuCount > 12)) return false;
+        if (statusVal.startsWith('day_')) {
+            const targetDay = statusVal.slice(4);
+            if (!normalizeText(s.day).includes(targetDay)) return false;
+        }
+        return true;
     });
 }
 
-// Κουμπί ανοίγματος ταμπλό στατιστικών
-document.getElementById('statsImgBtn')?.addEventListener('click', openStatsImageModal);
+function getStatsTabFilterSubtitle() {
+    const parts = ['statsPdeFilter', 'statsDdeFilter', 'statsEpalFilter', 'statsEidFilter']
+        .map(id => document.getElementById(id)?.value)
+        .filter(Boolean);
+    const statusEl = document.getElementById('statsStatusFilter');
+    if (statusEl?.value) {
+        const lbl = statusEl.options[statusEl.selectedIndex]?.textContent?.trim();
+        if (lbl) parts.push(lbl);
+    }
+    return parts.length ? parts.join('  •  ') : 'Συνολική Εικόνα (Όλες οι δομές)';
+}
+
+function buildStatsHBarCardHtml(title, rows, { barColor = '#2563eb', emptyMsg = 'Δεν υπάρχουν διαθέσιμα δεδομένα', redTrack = false } = {}) {
+    if (!rows.length) {
+        return `
+            <div class="stats-dash-card">
+                <h3 class="stats-dash-card-title">${escapeHTML(title)}</h3>
+                <div class="stats-card-empty">${escapeHTML(emptyMsg)}</div>
+            </div>
+        `;
+    }
+    const maxVal = Math.max(1, ...rows.map(r => r.value));
+    const itemsHtml = rows.map(r => {
+        const pct = r.value > 0 ? Math.max(3, (r.value / maxVal) * 100) : 0;
+        const tooltip = r.tooltip || `${r.label}: ${r.displayVal}`;
+        return `
+            <div class="stats-hbar-item" title="${escapeHTML(tooltip)}">
+                <div class="stats-hbar-top">
+                    <span class="stats-hbar-label">${escapeHTML(r.label)}</span>
+                    <span class="stats-hbar-val${redTrack ? ' stats-hbar-val-red' : ''}">${escapeHTML(r.displayVal)}</span>
+                </div>
+                <div class="stats-hbar-track${redTrack ? ' stats-hbar-track-red' : ''}">
+                    <div class="stats-hbar-fill" style="width:${pct.toFixed(1)}%; background:${barColor};${r.value === 0 ? ' min-width:0;' : ''}"></div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    return `
+        <div class="stats-dash-card">
+            <h3 class="stats-dash-card-title">${escapeHTML(title)}</h3>
+            <div class="stats-hbar-list">${itemsHtml}</div>
+        </div>
+    `;
+}
+
+function buildStatsMetricsCardHtml(title, metrics) {
+    const itemsHtml = metrics.map(m => `
+        <div class="stats-metric-box" style="background:${m.bg};">
+            <div class="stats-metric-label">${escapeHTML(m.label)}</div>
+            <div class="stats-metric-val" style="color:${m.col};">${escapeHTML(String(m.val))}</div>
+        </div>
+    `).join('');
+
+    return `
+        <div class="stats-dash-card">
+            <h3 class="stats-dash-card-title">${escapeHTML(title)}</h3>
+            <div class="stats-metrics-list">${itemsHtml}</div>
+        </div>
+    `;
+}
+
+function renderStatsDashboardHtml(stats) {
+    const {
+        totalStudents, activeStudents, stoppedStudents,
+        menCount, womenCount, totalApprovedSeats,
+        ageGroups, avgAge, actPct, stopPct, fillPct,
+        topEids, topDays, topPdes, topDdes, topEpals, topKladoi, topStopMonths,
+        topPdeAvgAge, topDdeAvgAge, topEpalAvgAge, topEidAvgAge,
+        kpis, metrics6, metrics9, metrics12
+    } = stats;
+
+    // 8 KPIs
+    const kpisHtml = `
+        <div class="stats-dash-kpis">
+            ${kpis.map(k => `
+                <div class="stats-dash-kpi" style="--kpi-color:${k.color};">
+                    <div class="stats-dash-kpi-label">${escapeHTML(k.label)}</div>
+                    <div class="stats-dash-kpi-val">${escapeHTML(String(k.val))}</div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+
+    // 2 Μπάρες Προόδου
+    const activeBarWidth = totalStudents > 0 ? ((activeStudents / totalStudents) * 100).toFixed(1) : '0';
+    const seatTitle = totalApprovedSeats > 0
+        ? `Πλήρωση Εγκεκριμένων Θέσεων: ${totalStudents} / ${totalApprovedSeats} (${fillPct}%)`
+        : 'Πλήρωση Θέσεων: Δεν υπάρχουν στοιχεία έγκρισης';
+    const progressHtml = `
+        <div class="stats-dash-progress-row">
+            <div class="stats-dash-progress-card">
+                <div class="stats-dash-progress-title">
+                    <span>Κατάσταση:</span>
+                    <span>🟢 Ενεργοί ${activeStudents} (${actPct}%)</span>
+                    <span>🔴 Διακοπές ${stoppedStudents} (${stopPct}%)</span>
+                </div>
+                <div class="stats-dash-progress-track${totalStudents > 0 ? ' track-stopped' : ''}">
+                    <div class="stats-dash-progress-fill" style="width:${activeBarWidth}%; background:#16a34a;"></div>
+                </div>
+            </div>
+            <div class="stats-dash-progress-card">
+                <div class="stats-dash-progress-title">${escapeHTML(seatTitle)}</div>
+                <div class="stats-dash-progress-track">
+                    <div class="stats-dash-progress-fill" style="width:${totalApprovedSeats > 0 ? fillPct : 0}%; background:#2563eb;"></div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Κάρτα 1: Κατανομή ανά Φύλο (SVG Donut)
+    const genderTotal = menCount + womenCount;
+    let card1Body = '<div class="stats-card-empty">Δεν υπάρχουν διαθέσιμα στοιχεία φύλου</div>';
+    if (genderTotal > 0) {
+        const mPct = Math.round((menCount / genderTotal) * 100);
+        const wPct = 100 - mPct;
+        const r = 62;
+        const C = 2 * Math.PI * r;
+        const menDash = (menCount / genderTotal) * C;
+        card1Body = `
+            <div class="stats-donut-wrap">
+                <svg class="stats-donut-svg" viewBox="0 0 180 180" role="img" aria-label="Κατανομή ανά Φύλο">
+                    <circle cx="90" cy="90" r="${r}" fill="none" stroke="#0d9488" stroke-width="24"></circle>
+                    <circle cx="90" cy="90" r="${r}" fill="none" stroke="#2563eb" stroke-width="24"
+                        stroke-dasharray="${menDash.toFixed(2)} ${C.toFixed(2)}"
+                        transform="rotate(-90 90 90)"></circle>
+                    <text x="90" y="86" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">${genderTotal}</text>
+                    <text x="90" y="106" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">Μαθητές</text>
+                </svg>
+                <div class="stats-donut-legend">
+                    <span class="stats-legend-item"><span class="stats-legend-dot" style="background:#2563eb;"></span>Άνδρες: ${mPct}% (${menCount})</span>
+                    <span class="stats-legend-item"><span class="stats-legend-dot" style="background:#0d9488;"></span>Γυναίκες: ${wPct}% (${womenCount})</span>
+                </div>
+            </div>
+        `;
+    }
+    const card1 = `
+        <div class="stats-dash-card">
+            <h3 class="stats-dash-card-title">1. Κατανομή ανά Φύλο</h3>
+            ${card1Body}
+        </div>
+    `;
+
+    // Κάρτα 2: Τμήματα ανά Ημέρα Διδασκαλίας
+    const card2 = buildStatsHBarCardHtml(
+        '2. Τμήματα ανά Ημέρα Διδασκαλίας',
+        topDays.map(([day, cnt]) => ({ label: formatDayLabel(day) || day, value: cnt, displayVal: String(cnt) })),
+        { barColor: '#2563eb' }
+    );
+
+    // Κάρτα 3: Μαθητές & Διακοπές (Top ΠΔΕ)
+    let card3Body = '<div class="stats-card-empty">Δεν υπάρχουν διαθέσιμα στοιχεία ΠΔΕ</div>';
+    if (topPdes.length > 0) {
+        const maxPde = Math.max(1, topPdes[0][1].total);
+        const maxBarPx = 148;
+        const colsHtml = topPdes.map(([pName, st]) => {
+            const totH = Math.max(6, Math.round((st.total / maxPde) * maxBarPx));
+            const actH = st.total > 0 ? Math.round((st.active / st.total) * totH) : totH;
+            const stpH = Math.max(0, totH - actH);
+            const tip = `${pName}: Σύνολο ${st.total} (Ενεργοί: ${st.active}, Διακοπές: ${st.stopped})`;
+            return `
+                <div class="stats-vchart-col" title="${escapeHTML(tip)}">
+                    <div class="stats-vchart-total">${st.total}</div>
+                    <div class="stats-vchart-stack" style="height:${totH}px;">
+                        ${stpH > 0 ? `<div class="stats-vchart-seg-stop" style="height:${stpH}px;"></div>` : ''}
+                        <div class="stats-vchart-seg-active" style="height:${actH}px;"></div>
+                    </div>
+                    <div class="stats-vchart-code">${escapeHTML(getPdeShortCode(pName))}</div>
+                </div>
+            `;
+        }).join('');
+        card3Body = `
+            <div class="stats-vchart-wrap">
+                <div class="stats-vchart-bars">${colsHtml}</div>
+                <div class="stats-vchart-legend">
+                    <span class="stats-legend-item"><span class="stats-legend-sq" style="background:#2563eb;"></span>Ενεργοί</span>
+                    <span class="stats-legend-item"><span class="stats-legend-sq" style="background:#ef4444;"></span>Διακοπές</span>
+                </div>
+            </div>
+        `;
+    }
+    const card3 = `
+        <div class="stats-dash-card">
+            <h3 class="stats-dash-card-title">3. Μαθητές &amp; Διακοπές (Top ΠΔΕ)</h3>
+            ${card3Body}
+        </div>
+    `;
+
+    // Κάρτα 4: Top 5 Ειδικότητες (Μαθητές)
+    const card4 = buildStatsHBarCardHtml(
+        '4. Top 5 Ειδικότητες (Μαθητές)',
+        topEids.map(([name, cnt]) => ({ label: name, value: cnt, displayVal: String(cnt) })),
+        { barColor: '#1d4ed8' }
+    );
+
+    // Κάρτα 5: Top 5 Κλάδοι Εκπ/κών (Αναθέσεις)
+    const card5 = buildStatsHBarCardHtml(
+        '5. Top 5 Κλάδοι Εκπ/κών (Αναθέσεις)',
+        topKladoi.map(([kl, cnt]) => ({ label: kl, value: cnt, displayVal: String(cnt) })),
+        { barColor: '#0284c7' }
+    );
+
+    // Κάρτα 6: Δείκτες Τμημάτων & Ωρών
+    const card6 = buildStatsMetricsCardHtml('6. Δείκτες Τμημάτων & Ωρών', metrics6);
+
+    // Κάρτα 7: Ηλικιακό Προφίλ
+    const card7 = buildStatsHBarCardHtml(
+        `7. Ηλικιακό Προφίλ (Μ.Ο. ${avgAge} έτη)`,
+        Object.entries(ageGroups).map(([grp, cnt]) => ({ label: `${grp} ετών`, value: cnt, displayVal: String(cnt) })),
+        { barColor: '#0d9488' }
+    );
+
+    // Κάρτα 8: Μηνιαία Εξέλιξη Διακοπών (Top 5)
+    const card8 = buildStatsHBarCardHtml(
+        '8. Μηνιαία Εξέλιξη Διακοπών (Top 5)',
+        topStopMonths.map(([mName, cnt]) => ({ label: mName, value: cnt, displayVal: String(cnt) })),
+        { barColor: '#dc2626', emptyMsg: 'Δεν υπάρχουν καταγεγραμμένες διακοπές', redTrack: true }
+    );
+
+    // Κάρτα 9: Φόρτος & Εποπτεία Εκπαιδευτικών
+    const card9 = buildStatsMetricsCardHtml('9. Φόρτος & Εποπτεία Εκπαιδευτικών', metrics9);
+
+    // Κάρτα 10: Top 5 ΔΔΕ (Μαθητές & Διακοπές - Stacked)
+    let card10Body = '<div class="stats-card-empty">Δεν υπάρχουν διαθέσιμα στοιχεία ΔΔΕ</div>';
+    if (topDdes.length > 0) {
+        const maxDde = Math.max(1, topDdes[0][1].total);
+        const ddeRowsHtml = topDdes.map(([ddeName, st]) => {
+            const totPct = st.total > 0 ? Math.max(3, (st.total / maxDde) * 100) : 0;
+            const actPctRow = st.total > 0 ? (st.active / st.total) * totPct : 0;
+            const stpPctRow = Math.max(0, totPct - actPctRow);
+            const valLbl = st.stopped > 0 ? `${st.total} (-${st.stopped})` : String(st.total);
+            const tip = `${ddeName}: Σύνολο ${st.total} (Ενεργοί: ${st.active}, Διακοπές: ${st.stopped})`;
+            return `
+                <div class="stats-hbar-item" title="${escapeHTML(tip)}">
+                    <div class="stats-hbar-top">
+                        <span class="stats-hbar-label">${escapeHTML(ddeName)}</span>
+                        <span class="stats-hbar-val">${escapeHTML(valLbl)}</span>
+                    </div>
+                    <div class="stats-hbar-track is-stacked">
+                        ${actPctRow > 0 ? `<div class="stats-hbar-fill" style="width:${actPctRow.toFixed(1)}%; background:#2563eb;"></div>` : ''}
+                        ${stpPctRow > 0 ? `<div class="stats-hbar-fill" style="width:${stpPctRow.toFixed(1)}%; background:#ef4444;"></div>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+        card10Body = `<div class="stats-hbar-list">${ddeRowsHtml}</div>`;
+    }
+    const card10 = `
+        <div class="stats-dash-card">
+            <h3 class="stats-dash-card-title">10. Top 5 ΔΔΕ (Μαθητές &amp; Διακοπές)</h3>
+            ${card10Body}
+        </div>
+    `;
+
+    // Κάρτα 11: Top 5 ΕΠΑΛ (Μαθητές)
+    const card11 = buildStatsHBarCardHtml(
+        '11. Top 5 ΕΠΑΛ (Μαθητές)',
+        topEpals.map(([epalName, st]) => ({
+            label: `${epalName} (${st.sections} τμ.)`,
+            value: st.total,
+            displayVal: String(st.total),
+            tooltip: `${epalName} (${st.sections} τμήματα): ${st.total} μαθητές`
+        })),
+        { barColor: '#0d9488' }
+    );
+
+    // Κάρτα 12: Ποιότητα, Εγκρίσεις & Κάλυψη
+    const card12 = buildStatsMetricsCardHtml('12. Ποιότητα, Εγκρίσεις & Κάλυψη', metrics12);
+
+    // Κάρτες 13–16: Μ.Ο. Ηλικίας (2x2)
+    const buildAvgAgeCardHtml = (title, entries, color) => buildStatsHBarCardHtml(
+        title,
+        entries.map(([name, st]) => ({
+            label: name,
+            value: st.avg,
+            displayVal: `${st.avg.toFixed(1)} έτη (${st.count})`,
+            tooltip: `${name}: Μ.Ο. ${st.avg.toFixed(1)} έτη (${st.count} μαθητές)`
+        })),
+        { barColor: color, emptyMsg: 'Δεν υπάρχουν διαθέσιμα στοιχεία ηλικίας' }
+    );
+
+    const card13 = buildAvgAgeCardHtml('13. Μ.Ο. Ηλικίας ανά ΠΔΕ (Top 5)', topPdeAvgAge, '#2563eb');
+    const card14 = buildAvgAgeCardHtml('14. Μ.Ο. Ηλικίας ανά ΔΔΕ (Top 5)', topDdeAvgAge, '#0284c7');
+    const card15 = buildAvgAgeCardHtml('15. Μ.Ο. Ηλικίας ανά ΕΠΑΛ (Top 5)', topEpalAvgAge, '#0d9488');
+    const card16 = buildAvgAgeCardHtml('16. Μ.Ο. Ηλικίας ανά Ειδικότητα (Top 5)', topEidAvgAge, '#7c3aed');
+
+    return `
+        ${kpisHtml}
+        ${progressHtml}
+        <div class="stats-dash-grid-3">
+            ${card1}${card2}${card3}
+            ${card4}${card5}${card6}
+            ${card7}${card8}${card9}
+            ${card10}${card11}${card12}
+        </div>
+        <div class="stats-dash-grid-2">
+            ${card13}${card14}
+            ${card15}${card16}
+        </div>
+    `;
+}
+
+function renderStatsTab() {
+    _syncLayoutState();
+    const host = document.getElementById('statsDashboardContent');
+    if (!host) return;
+
+    const subtitleEl = document.getElementById('statsTabSubtitle');
+    const dateEl = document.getElementById('statsTabDate');
+    const filterSubtitle = getStatsTabFilterSubtitle();
+
+    if (subtitleEl) subtitleEl.textContent = filterSubtitle;
+    if (dateEl) dateEl.textContent = `📅 Ημερομηνία: ${new Date().toLocaleDateString('el-GR')}`;
+
+    const filtered = getStatsFilteredSections();
+    if (!filtered.length) {
+        host.innerHTML = '<div class="empty-msg">Δεν υπάρχουν διαθέσιμα δεδομένα για εμφάνιση στατιστικών (ελέγξτε τα φίλτρα ή φορτώστε τα αρχεία Excel από τις Ρυθμίσεις).</div>';
+        return;
+    }
+
+    const stats = computeStatsData(filtered, filterSubtitle);
+    host.innerHTML = renderStatsDashboardHtml(stats);
+}
+
+// Event Listeners Καρτέλας Στατιστικών
+['statsPdeFilter', 'statsDdeFilter', 'statsEpalFilter'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', () => {
+        updateStatsDependentDropdowns();
+        renderStatsTab();
+    });
+});
+document.getElementById('statsEidFilter')?.addEventListener('change', renderStatsTab);
+document.getElementById('statsStatusFilter')?.addEventListener('change', renderStatsTab);
+
+document.getElementById('resetStatsFiltersBtn')?.addEventListener('click', () => {
+    ['statsPdeFilter', 'statsDdeFilter', 'statsEpalFilter', 'statsEidFilter', 'statsStatusFilter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    updateStatsDependentDropdowns();
+    renderStatsTab();
+});
+
+document.getElementById('printStatsBtn')?.addEventListener('click', () => window.print());
+
+document.getElementById('downloadStatsTabPngBtn')?.addEventListener('click', () => {
+    const filtered = getStatsFilteredSections();
+    if (!filtered.length) {
+        alert('Δεν υπάρχουν δεδομένα για δημιουργία εικόνας.');
+        return;
+    }
+    const stats = computeStatsData(filtered, getStatsTabFilterSubtitle());
+    const canvas = buildStatsCanvas(stats);
+    const link = document.createElement('a');
+    link.download = `Analytiko_Tamplo_Mathiteias_${new Date().toISOString().slice(0, 10)}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+});
 
 // ============================================================
-// 10. ΚΑΡΤΕΛΑ ΕΚΠΑΙΔΕΥΤΙΚΩΝ (ΚΑΤΑΛΟΓΟΣ, ΟΜΑΔΟΠΟΙΗΣΗ, ΚΑΡΤΕΛΑ & CSV)
+// 10. ΚΑΡΤΕΛΑ ΕΚΠΑΙΔΕΥΤΙΚΩΝ (ΚΑΤΑΛΟΓΟΣ, ΟΜΑΔΟΠΟΙΗΣΗ & ΚΑΡΤΕΛΑ)
 // ============================================================
 
 // --- 10.1. Δημιουργία & Ευρετηρίαση Καταλόγου Εκπαιδευτικών ---
@@ -2893,6 +3297,9 @@ function buildTeachersDirectory() {
                 klados: cleanKey(r['Κλάδος']) || d4Info?.klados || '',
                 secondEid: d4Info?.secondEid || cleanKey(r['2η Ειδικότητα'] || r['2Η ΕΙΔΙΚΟΤΗΤΑ']) || '',
                 isEae: false,
+                hasInitial: false,
+                hasDeparture: false,
+                hasModification: false,
                 rawD4: d4Info?.raw || null,
                 sections: new Set(),
                 assignments: []
@@ -2905,6 +3312,9 @@ function buildTeachersDirectory() {
         if (!entry.epal && assignEpal) entry.epal = assignEpal;
         if (!entry.klados) entry.klados = cleanKey(r['Κλάδος']);
         if (isTeacherEae(r)) entry.isEae = true;
+        if (isAssignmentInitial(r)) entry.hasInitial = true;
+        if (isAssignmentDeparture(r)) entry.hasDeparture = true;
+        if (isAssignmentModification(r)) entry.hasModification = true;
         if (secId) entry.sections.add(secId);
         entry.assignments.push(r);
     });
@@ -2921,26 +3331,33 @@ function buildTeachersDirectory() {
                 const epal = cleanKey(a['ΕΠΑΛ']) || sec?.epal || t.epal || 'ΧΩΡΙΣ ΕΠΑΛ';
                 const locKey = `${pde}||${dde}||${epal}`;
                 if (!locMap.has(locKey)) {
-                    locMap.set(locKey, { pde, dde, epal, assignCount: 0 });
+                    locMap.set(locKey, { pde, dde, epal, assignCount: 0, types: [] });
                 }
-                locMap.get(locKey).assignCount += 1;
+                const locEntry = locMap.get(locKey);
+                locEntry.assignCount += 1;
+                const assignType = cleanKey(a['Τύπος'] || a['ΤΥΠΟΣ']) || getColByKeywords(a, ['τυπο']);
+                if (assignType) locEntry.types.push(assignType);
             });
         } else {
             const pde = t.pde || 'ΧΩΡΙΣ ΠΔΕ';
             const dde = t.dde || 'ΧΩΡΙΣ ΔΔΕ';
             const epal = t.epal || 'ΧΩΡΙΣ ΕΠΑΛ';
-            locMap.set(`${pde}||${dde}||${epal}`, { pde, dde, epal, assignCount: 0 });
+            locMap.set(`${pde}||${dde}||${epal}`, { pde, dde, epal, assignCount: 0, types: [] });
         }
 
         const locations = Array.from(locMap.values());
         const locTokens = locations.map(l => `${l.pde} ${l.dde} ${l.epal}`).join(' ');
+        const assignmentTypes = t.assignments
+            .map(a => cleanKey(a['Τύπος'] || a['ΤΥΠΟΣ']) || getColByKeywords(a, ['τυπο']))
+            .filter(Boolean);
 
         return {
             ...t,
             pdeShort: t.pde ? getPdeShortCode(t.pde) : '—',
             sectionsCount: t.sections.size,
             locations,
-            searchIndex: normalizeText(`${t.lastName} ${t.firstName} ${t.am} ${t.pde} ${locTokens} ${t.klados} ${t.secondEid} ${t.isEae ? 'εαε ειδικη αγωγη' : ''} ${t.phone} ${t.email}`)
+            assignmentTypes,
+            searchIndex: normalizeText(`${t.lastName} ${t.firstName} ${t.am} ${t.pde} ${locTokens} ${t.klados} ${t.secondEid} ${t.isEae ? 'εαε ειδικη αγωγη' : ''} ${t.hasDeparture ? 'αποχωρηση' : ''} ${t.hasModification ? 'τροποποιηση αναθεσης' : ''} ${t.phone} ${t.email}`)
         };
     }).sort((a, b) =>
         a.lastName.localeCompare(b.lastName, 'el') ||
@@ -3018,6 +3435,9 @@ function getFilteredTeachers() {
         if (assignVal === 'multi_assign' && t.sectionsCount <= 1) return false;
         if (assignVal === 'zero_assign' && t.sectionsCount !== 0) return false;
         if (assignVal === 'is_eae' && !t.isEae) return false;
+        if (assignVal === 'has_initial' && !t.hasInitial) return false;
+        if (assignVal === 'has_departure' && !t.hasDeparture) return false;
+        if (assignVal === 'has_modification' && !t.hasModification) return false;
         if (searchVal && !t.searchIndex.includes(searchVal)) return false;
         return true;
     });
@@ -3032,8 +3452,52 @@ function compareGroupLabel(a, b, emptyLabel) {
     return a.localeCompare(b, 'el');
 }
 
+// Δημιουργία HTML στήλης «Τύπος Ανάθεσης» (1. ⚪ Αρχική, 2. 🟢 Τροποποίηση, 3. 🔴 Αποχώρηση)
+function renderTeacherTypesHtml(typesList) {
+    if (!typesList || !typesList.length) return '—';
+    const uniqMap = new Map();
+    typesList.forEach(raw => {
+        const cleaned = cleanKey(raw);
+        if (!cleaned) return;
+        const norm = normalizeText(cleaned).replace(/ς/g, 'σ');
+        if (!uniqMap.has(norm)) uniqMap.set(norm, cleaned);
+    });
+    const uniq = Array.from(uniqMap.values());
+    if (!uniq.length) return '—';
+
+    const getTypeMeta = (lbl) => {
+        const fake = { 'Τύπος': lbl };
+        if (isAssignmentDeparture(fake)) {
+            return { priority: 2, cls: 'badge badge-stop', text: '🔴 Αποχώρηση', title: lbl };
+        }
+        if (isAssignmentModification(fake)) {
+            return { priority: 1, cls: 'badge badge-ok', text: '🟢 Τροποποίηση', title: lbl };
+        }
+        if (isAssignmentInitial(fake)) {
+            return { priority: 0, cls: 'badge badge-neutral', text: '⚪ Αρχική', title: lbl };
+        }
+        return { priority: 3, cls: 'badge badge-neutral', text: lbl, title: lbl };
+    };
+
+    const metas = uniq.map(getTypeMeta).sort((a, b) =>
+        a.priority - b.priority || a.text.localeCompare(b.text, 'el')
+    );
+
+    // Αφαίρεση πιθανών διπλότυπων μετά τη συντόμευση ετικέτας
+    const seen = new Set();
+    const items = metas
+        .filter(m => {
+            if (seen.has(m.text)) return false;
+            seen.add(m.text);
+            return true;
+        })
+        .map(m => `<span class="${m.cls}" title="${escapeHTML(m.title)}">${escapeHTML(m.text)}</span>`);
+
+    return `<div class="teacher-types-list">${items.join('')}</div>`;
+}
+
 // Δημιουργία HTML μίας γραμμής εκπαιδευτικού
-function renderTeacherRowHtml(t, idx, { grouped, extraClasses = [] }) {
+function renderTeacherRowHtml(t, idx, { grouped, extraClasses = [], types = null }) {
     const phoneHtml = t.phone
         ? `<a href="tel:${escapeHTML(t.phone.replace(/\s+/g, ''))}" class="contact-link">📱 ${escapeHTML(t.phone)}</a>`
         : '—';
@@ -3050,6 +3514,7 @@ function renderTeacherRowHtml(t, idx, { grouped, extraClasses = [] }) {
     const pdeCellHtml = grouped
         ? ''
         : `<td><span class="badge" style="background:#e0f2fe; color:#0369a1;" title="${escapeHTML(t.pde)}">${escapeHTML(t.pdeShort)}</span></td>`;
+    const typesHtml = renderTeacherTypesHtml(types || t.assignmentTypes);
 
     return `
         <tr${extraClasses.length ? ` class="${extraClasses.join(' ')}"` : ''}>
@@ -3073,6 +3538,7 @@ function renderTeacherRowHtml(t, idx, { grouped, extraClasses = [] }) {
                     ${t.sectionsCount}
                 </span>
             </td>
+            <td>${typesHtml}</td>
         </tr>
     `;
 }
@@ -3122,6 +3588,7 @@ function renderTeachersDirectory() {
                         <th>Email</th>
                         <th>Κλάδος</th>
                         <th>Τμήματα</th>
+                        <th>Τύπος Ανάθεσης</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -3144,7 +3611,7 @@ function renderTeachersDirectory() {
             if (!ddeMap.has(loc.dde)) ddeMap.set(loc.dde, new Map());
             const epalMap = ddeMap.get(loc.dde);
             if (!epalMap.has(loc.epal)) epalMap.set(loc.epal, []);
-            epalMap.get(loc.epal).push({ teacher: t, localAssignCount: loc.assignCount });
+            epalMap.get(loc.epal).push({ teacher: t, localAssignCount: loc.assignCount, localTypes: loc.types });
         });
     });
 
@@ -3166,6 +3633,7 @@ function renderTeachersDirectory() {
                     <th>Email</th>
                     <th>Κλάδος</th>
                     <th>Τμήματα</th>
+                    <th>Τύπος Ανάθεσης</th>
                 </tr>
             </thead>
             <tbody>
@@ -3193,7 +3661,7 @@ function renderTeachersDirectory() {
 
         html += `
             <tr class="group-pde" data-pde="${pdeKey}" data-collapsed="false">
-                <td colspan="7">
+                <td colspan="8">
                     <span class="toggle-arrow">▼</span> 🗺️ ${escapeHTML(pdeName)}
                     ${formatGroupBadge(pdeTeacherKeys.size, pdeAssigns, pdeEaeKeys.size)}
                 </td>
@@ -3219,7 +3687,7 @@ function renderTeachersDirectory() {
 
             html += `
                 <tr class="group-dde child-of-${pdeKey}" data-dde="${ddeKey}" data-collapsed="false">
-                    <td colspan="7">
+                    <td colspan="8">
                         <span class="toggle-arrow">▼</span> 🏛️ ${escapeHTML(ddeName)}
                         ${formatGroupBadge(ddeTeacherKeys.size, ddeAssigns, ddeEaeKeys.size)}
                     </td>
@@ -3236,7 +3704,7 @@ function renderTeachersDirectory() {
 
                 html += `
                     <tr class="group-epal child-of-${pdeKey} child-of-${ddeKey}" data-epal="${epalKey}" data-collapsed="false">
-                        <td colspan="7">
+                        <td colspan="8">
                             <div class="epal-group-header">
                                 ${buildEpalMainHtml(ddeName, epalName)}
                                 ${formatGroupBadge(items.length, epalAssigns, epalEaeCount)}
@@ -3245,9 +3713,10 @@ function renderTeachersDirectory() {
                     </tr>
                 `;
 
-                items.forEach(({ teacher: t }, idx) => {
+                items.forEach(({ teacher: t, localTypes }, idx) => {
                     html += renderTeacherRowHtml(t, idx, {
                         grouped: true,
+                        types: localTypes,
                         extraClasses: ['tmima-row', `child-of-${pdeKey}`, `child-of-${ddeKey}`, `child-of-${epalKey}`]
                     });
                 });
@@ -3267,6 +3736,17 @@ function renderTeacherAssignmentsTableHtml(teacher) {
         return '<div class="empty-msg">Ο εκπαιδευτικός δεν έχει καταχωρημένες αναθέσεις σε τμήματα.</div>';
     }
     const sectionMap = new Map(state.allSections.map(s => [s.id, s]));
+
+    // Τμήματα στα οποία ο εκπαιδευτικός έχει «Αποχώρηση» ή «Τροποποίηση Ανάθεσης»
+    const departedSectionIds = new Set();
+    const modifiedSectionIds = new Set();
+    teacher.assignments.forEach(a => {
+        const secId = cleanKey(a['Αρ. Τμήματος']);
+        if (!secId) return;
+        if (isAssignmentDeparture(a)) departedSectionIds.add(secId);
+        else if (isAssignmentModification(a)) modifiedSectionIds.add(secId);
+    });
+
     return `
         <div class="table-wrap">
             <table>
@@ -3279,11 +3759,14 @@ function renderTeacherAssignmentsTableHtml(teacher) {
                 <tbody>
                     ${teacher.assignments.map(a => {
                         const secId = cleanKey(a['Αρ. Τμήματος']);
+                        const isDeparted = Boolean((secId && departedSectionIds.has(secId)) || isAssignmentDeparture(a));
+                        const isModified = !isDeparted && Boolean((secId && modifiedSectionIds.has(secId)) || isAssignmentModification(a));
+                        const rowClass = isDeparted ? ' class="row-stopped"' : (isModified ? ' class="row-eneegyl"' : '');
                         const sec = secId ? sectionMap.get(secId) : null;
                         const dayLabel = formatDayLabel(cleanKey(a['ΗΜΕΡΑ ΔΙΔΑΣΚΑΛΙΑΣ'] || a['Ημέρα Διδασκαλίας']) || sec?.day || '');
                         const daySubHtml = dayLabel ? `<div class="tmima-day-sub">${escapeHTML(dayLabel)}</div>` : '';
                         return `
-                            <tr>
+                            <tr${rowClass}>
                                 <td><strong>${escapeHTML(secId)}</strong>${daySubHtml}</td>
                                 <td>${escapeHTML(a['ΕΠΑΛ'])}</td>
                                 <td>${escapeHTML(a['Ειδικότητα'])}</td>
@@ -3365,7 +3848,7 @@ function showTeacherDetailsModal(teacherKey, backTmimaId = '') {
     openModal(`👨‍🏫 Καρτέλα Εκπαιδευτικού — ${fullName}`, bodyHtml, backTmimaId || state.selectedTmimaId);
 }
 
-// --- 10.4. Event Listeners & Εξαγωγή CSV Καρτέλας Εκπαιδευτικών ---
+// --- 10.4. Event Listeners Καρτέλας Εκπαιδευτικών ---
 ['teacherPdeFilter', 'teacherDdeFilter', 'teacherEpalFilter'].forEach(id => {
     document.getElementById(id)?.addEventListener('change', () => {
         updateTeacherDependentDropdowns();
@@ -3415,70 +3898,10 @@ document.getElementById('teachersTabTable')?.addEventListener('click', (e) => {
     handleGroupRowClick(e);
 });
 
-document.getElementById('exportTeachersCsvBtn')?.addEventListener('click', () => {
-    const filtered = getFilteredTeachers();
-    if (!filtered.length) {
-        alert('Δεν υπάρχουν δεδομένα εκπαιδευτικών για εξαγωγή.');
-        return;
-    }
-    const headers = ['ΠΔΕ', 'ΔΔΕ', 'ΕΠΑΛ', 'Επώνυμο', 'Όνομα', 'ΑΜ', 'Κινητό', 'Email', 'Κλάδος', '2η Ειδικότητα', 'ΕΑΕ', 'Πλήθος Τμημάτων'];
-    const rows = filtered.map(t => [
-        t.pde, t.dde, t.epal, t.lastName, t.firstName, t.am, t.phone, t.email, t.klados, t.secondEid, t.isEae ? 'ΝΑΙ' : 'ΟΧΙ', t.sectionsCount
-    ]);
-    downloadCsvFile(`Εκπαιδευτικοι_Μαθητειας_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
-});
-
-document.getElementById('exportTeachersFullCsvBtn')?.addEventListener('click', () => {
-    const filtered = getFilteredTeachers();
-    if (!filtered.length) {
-        alert('Δεν υπάρχουν δεδομένα εκπαιδευτικών για εξαγωγή.');
-        return;
-    }
-    const sectionMap = new Map(state.allSections.map(s => [s.id, s]));
-    const headers = [
-        'ΠΔΕ', 'ΔΔΕ', 'ΕΠΑΛ', 'Επώνυμο', 'Όνομα', 'ΑΜ', 'Κλάδος', '2η Ειδικότητα', 'ΕΑΕ',
-        'Κινητό', 'Email', 'Αρ. Τμήματος', 'Ειδικότητα Τμήματος', 'Ημέρα Διδασκαλίας',
-        'Ιδιότητα', 'Αρ. Πρακτικού', 'Ημερομηνία', 'Ώρες', 'Τύπος', 'Έγκριση'
-    ];
-    const rows = [];
-    filtered.forEach(t => {
-        if (!t.assignments.length) {
-            rows.push([
-                t.pde, t.dde, t.epal, t.lastName, t.firstName, t.am, t.klados, t.secondEid, t.isEae ? 'ΝΑΙ' : 'ΟΧΙ',
-                t.phone, t.email, '', '', '', '', '', '', '', '', ''
-            ]);
-            return;
-        }
-        t.assignments.forEach(a => {
-            const secId = cleanKey(a['Αρ. Τμήματος']);
-            const sec = secId ? sectionMap.get(secId) : null;
-            const day = cleanKey(a['ΗΜΕΡΑ ΔΙΔΑΣΚΑΛΙΑΣ'] || a['Ημέρα Διδασκαλίας']) || sec?.day || '';
-            rows.push([
-                normalizePdeName(cleanKey(a['Π.Δ.Ε.'] || a['ΠΔΕ']) || sec?.pde || t.pde),
-                cleanKey(a['Δ.Δ.Ε.'] || a['ΔΔΕ']) || sec?.dde || t.dde,
-                cleanKey(a['ΕΠΑΛ']) || sec?.epal || t.epal,
-                t.lastName, t.firstName, t.am, t.klados, t.secondEid, isTeacherEae(a) ? 'ΝΑΙ' : 'ΟΧΙ',
-                t.phone, t.email, secId, cleanKey(a['Ειδικότητα']) || sec?.eid || '', day,
-                cleanKey(a['Ιδιότητα']), cleanKey(a['Αρ. Πρακτικού']), formatDate(a['Ημερομηνία']),
-                cleanKey(a['Ώρες']), cleanKey(a['Τύπος']), cleanKey(a['Έγκριση'])
-            ]);
-        });
-    });
-    downloadCsvFile(`Αναλυτικη_Εκπαιδευτικων_Μαθητειας_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
-});
-
 document.getElementById('printTeachersBtn')?.addEventListener('click', () => window.print());
 
-document.getElementById('statsTeachersImgBtn')?.addEventListener('click', () => {
-    const filtered = getFilteredTeachers();
-    const secIds = new Set();
-    filtered.forEach(t => t.sections.forEach(id => secIds.add(id)));
-    const matchedSections = state.allSections.filter(s => secIds.has(s.id));
-    openStatsImageModal(matchedSections);
-});
-
 // ============================================================
-// 11. ΚΑΡΤΕΛΑ ΜΑΘΗΤΕΥΟΜΕΝΩΝ (ΚΑΤΑΛΟΓΟΣ, ΦΙΛΤΡΑ, ΟΜΑΔΟΠΟΙΗΣΗ & CSV)
+// 11. ΚΑΡΤΕΛΑ ΜΑΘΗΤΕΥΟΜΕΝΩΝ (ΚΑΤΑΛΟΓΟΣ, ΦΙΛΤΡΑ & ΟΜΑΔΟΠΟΙΗΣΗ)
 // ============================================================
 
 // --- 11.1. Μορφοποίηση Ημέρας & Δημιουργία Καταλόγου Μαθητευομένων ---
@@ -3936,7 +4359,7 @@ function renderStudentsDirectory() {
     wrap.innerHTML = html;
 }
 
-// --- 11.3. Event Listeners & Εξαγωγή CSV Καρτέλας Μαθητευομένων ---
+// --- 11.3. Event Listeners Καρτέλας Μαθητευομένων ---
 ['studentPdeFilter', 'studentDdeFilter', 'studentEpalFilter'].forEach(id => {
     document.getElementById(id)?.addEventListener('change', () => {
         updateStudentDependentDropdowns();
@@ -3993,50 +4416,7 @@ document.getElementById('studentsTabTable')?.addEventListener('click', (e) => {
     handleGroupRowClick(e);
 });
 
-document.getElementById('exportStudentsCsvBtn')?.addEventListener('click', () => {
-    const filtered = getFilteredStudents();
-    if (!filtered.length) {
-        alert('Δεν υπάρχουν δεδομένα μαθητευομένων για εξαγωγή.');
-        return;
-    }
-    const headers = ['ΠΔΕ', 'ΔΔΕ', 'ΕΠΑΛ', 'Ειδικότητα', 'Τμήμα', 'Επώνυμο', 'Όνομα', 'Φύλο', 'Ηλικία', 'Κινητό', 'Email', 'ΕΝΕΕΓΥΛ', 'Κατάσταση', 'Ημ/νία Διακοπής'];
-    const rows = filtered.map(s => [
-        s.pde, s.dde, s.epal, s.eid, s.tmimaId, s.lastName, s.firstName, s.gender,
-        s.age ?? '', s.phone, s.email, s.isEneegyl ? 'ΝΑΙ' : 'ΟΧΙ', s.isStopped ? 'Διακοπή' : 'Ενεργός', s.stopDate
-    ]);
-    downloadCsvFile(`Μαθητευομενοι_Μαθητειας_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
-});
-
-document.getElementById('exportStudentsFullCsvBtn')?.addEventListener('click', () => {
-    const filtered = getFilteredStudents();
-    if (!filtered.length) {
-        alert('Δεν υπάρχουν δεδομένα μαθητευομένων για εξαγωγή.');
-        return;
-    }
-    const headersSet = new Set();
-    filtered.forEach(s => {
-        Object.keys(s.raw || {}).forEach(k => { if (cleanKey(k)) headersSet.add(k); });
-    });
-    const headers = Array.from(headersSet);
-    const rows = filtered.map(s => headers.map(h => {
-        const val = cleanKey(s.raw?.[h]);
-        const normH = normalizeText(h);
-        if (val && !normH.includes('αιτησ') && !normH.includes('αμ') && !normH.includes('τμημα') && (/^\d{5}$/.test(val) || /^\d{4}-\d{1,2}-\d{1,2}/.test(val))) {
-            return formatDate(val);
-        }
-        return val;
-    }));
-    downloadCsvFile(`Αναλυτικη_Μαθητευομενων_Μαθητειας_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
-});
-
 document.getElementById('printStudentsBtn')?.addEventListener('click', () => window.print());
-
-document.getElementById('statsStudentsImgBtn')?.addEventListener('click', () => {
-    const filtered = getFilteredStudents();
-    const secIds = new Set(filtered.map(s => s.tmimaId).filter(Boolean));
-    const matchedSections = state.allSections.filter(s => secIds.has(s.id));
-    openStatsImageModal(matchedSections);
-});
 
 // ============================================================
 // 12. ΕΝΑΛΛΑΓΗ ΚΑΡΤΕΛΩΝ ΠΛΟΗΓΗΣΗΣ (TABS)

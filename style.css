@@ -20,8 +20,9 @@
 }
 
 * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+html { overflow-y: scroll; scrollbar-gutter: stable; }
 body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
-.container { max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+.container { width: 100%; max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
 
 /* ============================================================
    2. ΕΠΙΚΕΦΑΛΙΔΑ ΕΦΑΡΜΟΓΗΣ & ΕΤΙΚΕΤΑ ΔΗΜΙΟΥΡΓΟΥ
@@ -36,8 +37,7 @@ body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
     margin-bottom: 18px;
     box-shadow: 0 4px 14px rgba(30, 58, 138, 0.2);
 }
-.page-header-banner h1 { color: #ffffff; font-size: 1.55rem; margin: 0 0 6px 0; }
-.page-header-banner .subtitle { color: #dbeafe; font-size: 0.92rem; margin: 0; }
+.page-header-banner h1 { color: #ffffff; font-size: 1.55rem; margin: 0; }
 
 .header-top-flex {
     position: relative;
@@ -153,43 +153,7 @@ body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
 .settings-hint { color: var(--muted); font-size: 0.88rem; margin: 8px 0 0 0; }
 
 /* ============================================================
-   5. ΜΠΑΡΑ ΣΥΓΚΕΝΤΡΩΤΙΚΩΝ ΣΤΑΤΙΣΤΙΚΩΝ (KPI BAR)
-   ============================================================ */
-.stats-bar {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 18px;
-    margin-bottom: 18px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-}
-@media (max-width: 900px) { .stats-bar { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 480px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
-
-.stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
-    border: 1px solid #bfdbfe;
-    border-bottom: 3px solid var(--primary);
-    border-radius: 8px;
-    padding: 8px 10px;
-    transition: transform 0.15s, background 0.15s;
-}
-.stat-item:hover {
-    background: #dbeafe;
-    transform: translateY(-1px);
-}
-.stat-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
-.stat-num { font-size: 1.35rem; font-weight: 700; color: var(--primary-dark); margin-top: 2px; }
-
-/* ============================================================
-   6. ΠΛΑΙΣΙΟ ΦΙΛΤΡΩΝ, ΠΕΔΙΑ ΕΙΣΟΔΟΥ & ΚΟΥΜΠΙΑ ΕΝΕΡΓΕΙΩΝ
+   5. ΠΛΑΙΣΙΟ ΦΙΛΤΡΩΝ, ΠΕΔΙΑ ΕΙΣΟΔΟΥ & ΚΟΥΜΠΙΑ ΕΝΕΡΓΕΙΩΝ
    ============================================================ */
 .controls {
     display: flex;
@@ -228,7 +192,66 @@ select:focus, input[type="text"]:focus {
     box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
 }
 
-/* Κουμπιά ενεργειών (Καθαρισμός, CSV, Εκτύπωση, Εικόνα Στατιστικών) */
+/* Συμπαγής λωρίδα φίλτρων (1 γραμμή σε Τμήματα, Εκπαιδευτικούς, Μαθητευόμενους) */
+.controls.controls-compact {
+    padding: 10px 14px;
+    gap: 10px;
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+.controls.controls-compact .filter-item {
+    gap: 3px;
+    min-width: 145px;
+}
+.controls.controls-compact .filter-item label {
+    font-size: 0.8rem;
+}
+.controls.controls-compact select,
+.controls.controls-compact input[type="text"] {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+}
+.controls.controls-compact .filter-reset-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 3px;
+    flex: 0 0 auto;
+    align-self: stretch;
+    margin: -10px 4px -10px -14px;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, #fde68a 0%, #fcd34d 100%);
+    border-right: 2px solid #f59e0b;
+}
+.controls.controls-compact .filter-reset-label {
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--warning-text);
+    text-align: center;
+}
+.controls.controls-compact .filter-reset-item .btn-secondary {
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid #d97706;
+}
+.controls.controls-compact .filter-reset-item .btn-secondary:hover {
+    background: #fffbeb;
+    border-color: #b45309;
+}
+.controls.controls-compact .btn {
+    padding: 7px 12px;
+    font-size: 0.83rem;
+}
+@media (max-width: 1120px) {
+    .controls.controls-compact .filter-reset-item {
+        margin: 0;
+        padding: 6px 10px;
+        border: 1px solid #f59e0b;
+        border-radius: 8px;
+    }
+}
+
+/* Κουμπιά ενεργειών (Καθαρισμός, Εκτύπωση, Λήψη Εικόνας) */
 .action-buttons { display: flex; gap: 8px; flex-wrap: wrap; flex-basis: 100%; }
 .btn {
     border: none;
@@ -247,8 +270,6 @@ select:focus, input[type="text"]:focus {
 .btn-success:hover { background: #15803d; }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover { background: var(--primary-hover); }
-.btn-info { background: #0284c7; color: #fff; }
-.btn-info:hover { background: #0369a1; }
 
 /* ============================================================
    7. ΚΑΡΤΕΣ ΠΕΡΙΕΧΟΜΕΝΟΥ & ΒΑΣΙΚΟΙ ΠΙΝΑΚΕΣ ΔΕΔΟΜΕΝΩΝ
@@ -272,6 +293,16 @@ select:focus, input[type="text"]:focus {
     margin-bottom: 15px;
 }
 .card-header-flex h2 { margin: 0; font-size: 1.15rem; color: var(--primary); }
+.card-title-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.btn-header-print {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+}
 
 /* Μικρά κουμπιά ελέγχου δέντρου (Ομαδοποίηση / Ανάπτυξη / Σύμπτυξη) */
 .tree-controls { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -365,13 +396,28 @@ table.main-sections-flat-table .click-pill {
 .section-teacher-link:hover {
     text-decoration: underline;
 }
-.badge-eae-inline {
+.section-teacher-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    line-height: 1;
+}
+.section-assign-dot {
+    font-size: 0.6rem;
+    line-height: 1;
+    cursor: help;
+}
+.badge.badge-eae-inline {
+    display: inline-flex;
+    align-items: center;
     background: #16a34a;
     color: #ffffff;
-    border: 1px solid #15803d;
-    font-size: 0.64rem;
-    padding: 1px 5px;
-    line-height: 1.2;
+    border: none;
+    font-size: 0.58rem;
+    padding: 0 6px;
+    height: 14px;
+    line-height: 1;
+    border-radius: 7px;
     white-space: nowrap;
 }
 
@@ -580,6 +626,7 @@ tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
 .badge { padding: 3px 9px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
 .badge-ok { background: var(--success-bg); color: var(--success); }
 .badge-stop { background: var(--danger-bg); color: var(--danger); }
+.badge-neutral { background: #f8fafc; color: var(--text); border: 1px solid #cbd5e1; }
 
 .badge-eneegyl {
     background: #16a34a;
@@ -609,6 +656,21 @@ tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
 .status-badges-wrap .badge-eae {
     margin-left: 0;
     margin-top: 0;
+}
+.teacher-types-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+.teacher-types-list .badge {
+    white-space: nowrap;
+}
+.teacher-types-list .badge-ok {
+    border: 1px solid #86efac;
+}
+.teacher-types-list .badge-stop {
+    border: 1px solid #fca5a5;
 }
 
 /* Χρωματισμός γραμμών μαθητών ΕΝΕΕΓΥΛ (πράσινο) & Διακοπής (κόκκινο) */
@@ -930,14 +992,350 @@ table.students-modal-table td.col-center {
 
 .empty-msg { color: var(--muted); font-style: italic; padding: 15px 0; text-align: center; }
 
-/* Προεπισκόπηση εικόνας ταμπλό στατιστικών (Canvas) */
-.stats-canvas-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.stats-canvas-wrap canvas {
-    max-width: 100%;
-    height: auto;
-    border-radius: 10px;
+/* ============================================================
+   12B. ΚΑΡΤΕΛΑ ΣΤΑΤΙΣΤΙΚΩΝ (ΖΩΝΤΑΝΟ ΤΑΜΠΛΟ KPIs & 16 ΚΑΡΤΕΣ)
+   ============================================================ */
+.stats-dashboard-card {
+    background: #f8fafc;
+}
+.stats-tab-subtitle {
+    margin: 4px 0 0 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+    font-weight: 500;
+}
+.stats-tab-date {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    border: 1px solid #bfdbfe;
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* 8 KPI Κάρτες */
+.stats-dash-kpis {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+@media (max-width: 1100px) { .stats-dash-kpis { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 540px) { .stats-dash-kpis { grid-template-columns: repeat(2, 1fr); } }
+
+.stats-dash-kpi {
+    background: #ffffff;
     border: 1px solid var(--border);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-bottom: 4px solid var(--kpi-color, var(--primary));
+    border-radius: 10px;
+    padding: 12px 8px 10px;
+    text-align: center;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.stats-dash-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+}
+.stats-dash-kpi-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+.stats-dash-kpi-val {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 4px;
+    line-height: 1.15;
+}
+
+/* 2 Μπάρες Προόδου */
+.stats-dash-progress-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+@media (max-width: 820px) { .stats-dash-progress-row { grid-template-columns: 1fr; } }
+
+.stats-dash-progress-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.stats-dash-progress-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 9px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+.stats-dash-progress-track {
+    width: 100%;
+    height: 16px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #e2e8f0;
+}
+.stats-dash-progress-track.track-stopped {
+    background: #fca5a5;
+}
+.stats-dash-progress-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.3s ease;
+}
+
+/* Πλέγματα Καρτών (12 ομοιόμορφες 3 στηλών + 4 πλατιές 2 στηλών) */
+.stats-dash-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+}
+@media (max-width: 1080px) { .stats-dash-grid-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 680px) { .stats-dash-grid-3 { grid-template-columns: 1fr; } }
+
+.stats-dash-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+@media (max-width: 860px) { .stats-dash-grid-2 { grid-template-columns: 1fr; } }
+
+.stats-dash-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 300px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.15s, border-color 0.15s;
+}
+.stats-dash-card:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.08);
+}
+.stats-dash-card-title {
+    margin: 0 0 12px 0;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #0f172a;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+}
+.stats-card-empty {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-style: italic;
+    text-align: center;
+    padding: 20px 10px;
+}
+
+/* Κάρτα 1: Donut Φύλου */
+.stats-donut-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 6px 0;
+}
+.stats-donut-svg {
+    width: 168px;
+    height: 168px;
+    display: block;
+}
+.stats-donut-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text);
+}
+.stats-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.stats-legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.stats-legend-sq {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* Οριζόντιες μπάρες (Κάρτες 2, 4, 5, 7, 8, 10, 11, 13–16) */
+.stats-hbar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex: 1;
+    justify-content: center;
+}
+.stats-hbar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.stats-hbar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.8rem;
+}
+.stats-hbar-label {
+    color: #334155;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+.stats-hbar-val {
+    color: #0f172a;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.stats-hbar-val-red {
+    color: #991b1b;
+}
+.stats-hbar-track {
+    width: 100%;
+    height: 13px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+}
+.stats-hbar-track-red {
+    background: #fee2e2;
+}
+.stats-hbar-fill {
+    height: 100%;
+    border-radius: 4px;
+    min-width: 4px;
+}
+.stats-hbar-track.is-stacked .stats-hbar-fill {
+    border-radius: 0;
+    min-width: 0;
+}
+
+/* Κάθετες στοιβαγμένες μπάρες (Κάρτα 3: Top ΠΔΕ) */
+.stats-vchart-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 6px;
+}
+.stats-vchart-bars {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    gap: 8px;
+    height: 196px;
+    padding: 0 6px;
+}
+.stats-vchart-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1;
+    max-width: 54px;
+    height: 100%;
+}
+.stats-vchart-total {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+.stats-vchart-stack {
+    width: 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-radius: 4px 4px 0 0;
+    overflow: hidden;
+    min-height: 6px;
+}
+.stats-vchart-seg-stop {
+    background: #ef4444;
+    width: 100%;
+}
+.stats-vchart-seg-active {
+    background: #2563eb;
+    width: 100%;
+}
+.stats-vchart-code {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+.stats-vchart-legend {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    font-size: 0.78rem;
+    color: #334155;
+    font-weight: 600;
+}
+
+/* Κουτιά Δεικτών (Κάρτες 6, 9, 12) */
+.stats-metrics-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+    justify-content: center;
+}
+.stats-metric-box {
+    border-radius: 8px;
+    padding: 9px 12px;
+}
+.stats-metric-label {
+    font-size: 0.78rem;
+    color: #334155;
+    line-height: 1.25;
+}
+.stats-metric-val {
+    font-size: 1.02rem;
+    font-weight: 800;
+    margin-top: 3px;
 }
 
 /* ============================================================
@@ -994,6 +1392,29 @@ table.students-modal-table td.col-center {
     background: #e5effd;
     border-color: #93c5fd;
 }
+.detail-box.detail-box-green {
+    background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%) !important;
+    border-color: #4ade80 !important;
+    border-left-color: #16a34a !important;
+}
+.detail-box.detail-box-green:hover {
+    background: #bbf7d0 !important;
+    border-color: #22c55e !important;
+}
+.detail-box.detail-box-green .detail-label { color: #15803d; }
+.detail-box.detail-box-green .detail-val { color: #166534; font-weight: 700; }
+
+.detail-box.detail-box-red {
+    background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%) !important;
+    border-color: #fca5a5 !important;
+    border-left-color: #dc2626 !important;
+}
+.detail-box.detail-box-red:hover {
+    background: #fecaca !important;
+    border-color: #f87171 !important;
+}
+.detail-box.detail-box-red .detail-label { color: #b91c1c; }
+.detail-box.detail-box-red .detail-val { color: #991b1b; font-weight: 700; }
 .detail-label {
     font-size: 0.74rem;
     font-weight: 700;
@@ -1073,6 +1494,9 @@ table.students-modal-table td.col-center {
     border-radius: 10px;
     padding: 14px 18px;
 }
+.help-box.help-box-wide {
+    grid-column: 1 / -1;
+}
 .help-box h3 {
     margin: 0 0 10px 0;
     font-size: 1rem;
@@ -1125,11 +1549,13 @@ table.students-modal-table td.col-center {
    ============================================================ */
 @media print {
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    .single-upload-box, .controls, .tree-controls, .modal-overlay, .loading-overlay, .december-festive-bg, .festive-banner-pill { display: none !important; }
+    html { overflow-y: visible; scrollbar-gutter: auto; }
+    .single-upload-box, .controls, .tree-controls, .btn-header-print, .modal-overlay, .loading-overlay, .december-festive-bg, .festive-banner-pill { display: none !important; }
     body { background: #fff; padding: 0; }
     .card { box-shadow: none; border: none; padding: 0; }
     th { position: static; }
-    tr.group-pde, tr.group-dde, tr.group-epal, tr.tmima-row { break-inside: avoid; }
+    tr.group-pde, tr.group-dde, tr.group-epal, tr.tmima-row,
+    .stats-dash-card, .stats-dash-kpi, .stats-dash-progress-card { break-inside: avoid; }
 }
 
 /* ============================================================
@@ -1162,8 +1588,14 @@ body.is-december .page-header-banner::before {
     animation: festiveTwinkle 3.2s ease-in-out infinite alternate;
 }
 
-/* Κεντρικό πλαίσιο εορταστικής ετικέτας & τρέχουσας ημερομηνίας/ώρας στην επικεφαλίδα */
+/* Κεντρικό πλαίσιο εορταστικής ετικέτας & δεξιό πλαίσιο δημιουργού/ρολογιού στην επικεφαλίδα */
 .header-center-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+}
+.header-author-meta {
     display: flex;
     flex-direction: column;
     align-items: center;
