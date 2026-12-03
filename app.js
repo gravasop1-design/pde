@@ -115,7 +115,19 @@ const USEFUL_DOCS = [
         id: 'kanonismos-leitourgias',
         title: 'Κανονισμός Λειτουργίας',
         category: 'Κανονιστικό Πλαίσιο',
-        file: 'pdfs/Κανονισμός Λειτουργίας.pdf'
+        file: 'pdfs/kanonismos.pdf'
+    },
+    {
+        id: 'plaisio-poiotitas-mathiteias',
+        title: 'Πλαίσιο Ποιότητας Μαθητείας',
+        category: 'Κανονιστικό Πλαίσιο',
+        file: 'pdfs/plaisio_poiotitas.pdf'
+    },
+    {
+        id: 'nomos-4763',
+        title: 'Νόμος 4763',
+        category: 'Νομοθεσία',
+        file: 'pdfs/nomos_4763.pdf'
     }
 ];
 
@@ -5497,9 +5509,31 @@ function openUsefulDoc(docId) {
     if (openBtn) openBtn.href = safeUrl;
     if (dlBtn) {
         dlBtn.href = safeUrl;
-        dlBtn.setAttribute('download', doc.file.split('/').pop() || `${doc.title}.pdf`);
+        dlBtn.setAttribute('download', `${doc.title}.pdf`);
     }
     if (toolbar) toolbar.style.display = 'flex';
+
+    const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobileBrowser) {
+        if (frame) {
+            frame.style.display = 'none';
+            frame.removeAttribute('src');
+        }
+        if (placeholder) {
+            placeholder.style.display = 'flex';
+            placeholder.innerHTML = `
+                <div class="docs-placeholder-icon">📄</div>
+                <p><strong>${escapeHTML(doc.title)}</strong></p>
+                <p class="docs-placeholder-sub">Σε κινητές συσκευές πατήστε το παρακάτω κουμπί για προβολή ή λήψη του PDF.</p>
+                <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; justify-content:center;">
+                    <a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;">↗ Άνοιγμα PDF</a>
+                    <a href="${escapeHTML(safeUrl)}" download="${escapeHTML(doc.title)}.pdf" class="btn btn-success" style="text-decoration:none;">⬇ Λήψη PDF</a>
+                </div>
+            `;
+        }
+        return;
+    }
+
     if (placeholder) placeholder.style.display = 'none';
     if (frame) {
         frame.style.display = 'block';
