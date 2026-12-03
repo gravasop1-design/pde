@@ -136,17 +136,27 @@ body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
 }
 .upload-main-label { font-weight: 700; font-size: 0.92rem; color: var(--primary); }
 .single-upload-box input[type="file"] { font-size: 0.85rem; }
-.upload-statuses { display: flex; flex-wrap: wrap; gap: 10px; }
+.upload-statuses {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+}
 
 /* Ενδείξεις κατάστασης φόρτωσης κάθε αρχείου */
 .status-pill {
-    font-size: 0.82rem;
+    flex: 1 1 auto;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 0.72rem;
     font-weight: 600;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    padding: 4px 12px;
+    padding: 4px 8px;
     border-radius: 20px;
     color: var(--muted);
+}
+@media (max-width: 1100px) {
+    .upload-statuses { flex-wrap: wrap; }
 }
 .status-pill.loaded { background: var(--success-bg); border-color: #86efac; color: var(--success); }
 .status-pill.warn { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
@@ -350,18 +360,34 @@ th {
     margin-top: 4px;
     letter-spacing: -0.1px;
 }
+.th-sub-tmima-grid {
+    display: grid;
+    grid-template-columns: 74px auto;
+    width: max-content;
+    align-items: start;
+    column-gap: 5px;
+    line-height: 1.22;
+    font-size: 0.76rem;
+    white-space: nowrap;
+}
+.th-sub-tmima-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
 
 /* Κύριος πίνακας Τμημάτων (σταθερά πλάτη στηλών) */
-table.main-sections-table { table-layout: fixed; min-width: 960px; }
+table.main-sections-table { table-layout: fixed; min-width: 1020px; }
 table.main-sections-table col.col-eid { width: 38%; }
-table.main-sections-table col.col-tmima { width: 16%; }
-table.main-sections-table col.col-teachers { width: 28%; }
-table.main-sections-table col.col-students { width: 18%; }
+table.main-sections-table col.col-tmima { width: 170px; }
+table.main-sections-table col.col-teachers { width: auto; }
+table.main-sections-table col.col-students { width: 220px; }
 
 /* Πίνακας Τμημάτων χωρίς ομαδοποίηση (επίπεδη προβολή) */
-table.main-sections-flat-table { table-layout: fixed; min-width: 1120px; }
+table.main-sections-flat-table { table-layout: fixed; min-width: 1220px; }
 table.main-sections-flat-table th { font-size: 0.95rem; padding: 12px 8px; }
 table.main-sections-flat-table .th-sub { font-size: 0.74rem; white-space: normal; }
+table.main-sections-flat-table .th-sub-tmima-grid { font-size: 0.72rem; white-space: nowrap; }
 table.main-sections-flat-table td { padding: 9px 8px; overflow-wrap: anywhere; word-break: break-word; }
 table.main-sections-flat-table th.col-center,
 table.main-sections-flat-table td.col-center,
@@ -379,19 +405,25 @@ table.main-sections-flat-table .click-pill {
     display: flex;
     flex-direction: column;
     gap: 3px;
+    width: 100%;
+    max-width: calc(var(--teacher-name-col, 185px) + var(--teacher-dots-col, 30px) + var(--teacher-eae-col, 34px) + 6px);
 }
 .section-teacher-item {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--teacher-eae-col, 34px) var(--teacher-dots-col, 30px);
     align-items: center;
-    gap: 5px;
+    column-gap: 3px;
     font-size: 0.74rem;
     line-height: 1.22;
 }
-.section-teacher-link {
+.section-teacher-link,
+.section-teacher-name {
+    min-width: 0;
+    justify-self: start;
     font-size: 0.74rem;
     font-weight: 600;
     text-decoration: none;
+    overflow-wrap: break-word;
 }
 .section-teacher-link:hover {
     text-decoration: underline;
@@ -399,13 +431,21 @@ table.main-sections-flat-table .click-pill {
 .section-teacher-dots {
     display: inline-flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 2px;
     line-height: 1;
+    min-height: 14px;
 }
 .section-assign-dot {
     font-size: 0.6rem;
     line-height: 1;
     cursor: help;
+}
+.section-teacher-eae {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 14px;
 }
 .badge.badge-eae-inline {
     display: inline-flex;
@@ -424,7 +464,7 @@ table.main-sections-flat-table .click-pill {
 /* ============================================================
    8. ΟΜΑΔΟΠΟΙΗΣΕΙΣ ACCORDION (ΠΔΕ -> ΔΔΕ -> ΕΠΑΛ) & ΓΡΑΜΜΕΣ
    ============================================================ */
-tr.group-pde, tr.group-dde, tr.group-epal { cursor: pointer; user-select: none; }
+tr.group-pde, tr.group-dde, tr.group-epal, tr.group-foreas { cursor: pointer; user-select: none; }
 
 /* Επίπεδο 1: ΠΔΕ */
 tr.group-pde td {
@@ -459,6 +499,52 @@ tr.group-epal td {
 }
 tr.group-epal:hover td { background: #2563eb; }
 tr.group-epal .group-badge { background: #dbeafe; color: var(--primary-dark); }
+
+/* Επίπεδο 4: Φορέας (Ονοματεπώνυμο / Επωνυμία Φορέα στις Τοποθετήσεις) */
+tr.group-foreas td {
+    background: #e0f2fe;
+    color: #0c4a6e;
+    font-weight: 700;
+    padding-left: 34px;
+    border-top: 1px solid #7dd3fc;
+    border-bottom: 1px solid #bae6fd;
+    border-left: 4px solid #0284c7;
+}
+tr.group-foreas:hover td { background: #bae6fd; }
+tr.group-foreas .group-badge { background: #0369a1; color: #ffffff; }
+.foreas-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.foreas-group-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+.foreas-group-header .group-badge {
+    float: none;
+}
+.foreas-info-btn {
+    background: #ffffff;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.4;
+}
+.foreas-info-btn:hover {
+    background: #0369a1;
+    color: #ffffff;
+    border-color: #0369a1;
+}
 
 .toggle-arrow { display: inline-block; width: 18px; font-size: 0.8rem; }
 
@@ -580,7 +666,7 @@ tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
 /* Κάθετη στοίχιση 3 στηλών στη στήλη Μαθητές (Σύνολο / Διακοπές / ΕΝΕΕΓΥΛ) */
 .students-cell-wrap {
     display: inline-grid;
-    grid-template-columns: 36px 52px 52px;
+    grid-template-columns: 56px 52px 52px;
     align-items: center;
     gap: 5px;
 }
@@ -594,8 +680,9 @@ tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
     color: var(--success);
     border: 1px solid #86efac;
     text-align: center;
-    padding: 4px 0;
-    min-width: 34px;
+    padding: 4px 4px;
+    min-width: 54px;
+    white-space: nowrap;
 }
 .seats-pill:hover { background: #dcfce7; }
 .seats-pill.seats-warn { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
@@ -662,6 +749,19 @@ tr.tmima-row.active-row td { background: #fef9c3; font-weight: 600; }
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
+}
+.teacher-type-entry {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+}
+.teacher-type-date {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.15;
+    white-space: nowrap;
 }
 .teacher-types-list .badge {
     white-space: nowrap;
@@ -761,6 +861,88 @@ tr.row-stopped:hover td { background-color: #fee2e2 !important; }
     text-align: center;
 }
 #studentsTabTable table.students-dir-table .badge-eneegyl {
+    margin-left: 0;
+    padding: 1px 6px;
+    font-size: 0.68rem;
+}
+
+/* Πίνακας Τοποθετήσεων (καρτέλα Τοποθετήσεις) */
+#employersTabTable table.employers-dir-table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 960px;
+}
+#employersTabTable table.employers-dir-table th {
+    font-size: 0.9rem;
+    padding: 11px 8px;
+}
+#employersTabTable table.employers-dir-table td {
+    font-size: 0.84rem;
+    padding: 8px 8px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+#employersTabTable table.employers-dir-table th:first-child,
+#employersTabTable table.employers-dir-table tr.tmima-row td:first-child,
+#employersTabTable table.employers-dir-table tbody tr:not(.group-pde):not(.group-dde):not(.group-epal):not(.group-foreas) td:first-child {
+    padding-left: 8px;
+    text-align: center;
+}
+#employersTabTable table.employers-dir-table th.col-center,
+#employersTabTable table.employers-dir-table td.col-center {
+    text-align: center;
+}
+#employersTabTable table.employers-dir-table tr.group-pde td,
+#employersTabTable table.employers-dir-table tr.group-dde td,
+#employersTabTable table.employers-dir-table tr.group-epal td,
+#employersTabTable table.employers-dir-table tr.group-foreas td {
+    padding: 9px 12px;
+    font-size: 0.92rem;
+    text-align: left;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+#employersTabTable table.employers-dir-table tr.group-dde td { padding-left: 16px; }
+#employersTabTable table.employers-dir-table tr.group-epal td { padding-left: 24px; }
+#employersTabTable table.employers-dir-table tr.group-foreas td { padding-left: 34px; font-size: 0.87rem; }
+#employersTabTable table.employers-dir-table tr.group-foreas.group-foreas-root td { padding-left: 12px; font-size: 0.92rem; }
+.badge-foreas-public {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+}
+.badge-foreas-private {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+}
+.badge-dth {
+    background: #eff6ff;
+    color: var(--primary-dark);
+    border: 1px solid #bfdbfe;
+    min-width: 30px;
+    text-align: center;
+    white-space: nowrap;
+}
+.badge-thesi-free {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid #86efac;
+    white-space: nowrap;
+}
+.badge-thesi-reserved {
+    background: #ede9fe;
+    color: #5b21b6;
+    border: 1px solid #c4b5fd;
+    white-space: nowrap;
+}
+.employer-student-cell {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+.employer-student-cell .badge-eneegyl {
     margin-left: 0;
     padding: 1px 6px;
     font-size: 0.68rem;
@@ -1480,8 +1662,168 @@ table.students-modal-table td.col-center {
 }
 
 /* ============================================================
-   15. ΚΑΡΤΕΛΕΣ «ΟΔΗΓΙΕΣ» & «ΠΕΡΙ»
+   15. ΚΑΡΤΕΛΕΣ «ΧΡΗΣΙΜΑ ΕΓΓΡΑΦΑ», «ΟΔΗΓΙΕΣ» & «ΠΕΡΙ»
    ============================================================ */
+.docs-layout {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+.docs-sidebar {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.docs-search-wrap input[type="text"] {
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 0.85rem;
+}
+.docs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 68vh;
+    overflow-y: auto;
+}
+.doc-link-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+    transition: background 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+.doc-link-btn:hover {
+    background: var(--primary-light);
+    border-color: #93c5fd;
+    transform: translateY(-1px);
+}
+.doc-link-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary-dark);
+    border-left-color: #f59e0b;
+    box-shadow: 0 3px 10px rgba(30, 64, 175, 0.22);
+}
+.doc-link-icon {
+    font-size: 1.15rem;
+    line-height: 1.2;
+    flex-shrink: 0;
+}
+.doc-link-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.doc-link-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.3;
+    word-break: break-word;
+}
+.doc-link-cat {
+    font-size: 0.74rem;
+    color: var(--muted);
+    font-weight: 600;
+}
+.doc-link-btn.active .doc-link-cat {
+    color: #dbeafe;
+}
+.docs-viewer-panel {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.docs-viewer-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+    border-bottom: 1px solid #bfdbfe;
+}
+.docs-viewer-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary-dark);
+    font-size: 0.94rem;
+}
+.docs-viewer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.docs-viewer-actions a.btn {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+.docs-viewer-frame-wrap {
+    position: relative;
+    width: 100%;
+    height: 75vh;
+    min-height: 540px;
+    background: #f1f5f9;
+}
+.docs-viewer-placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    color: var(--muted);
+}
+.docs-placeholder-icon {
+    font-size: 2.6rem;
+    margin-bottom: 10px;
+    opacity: 0.75;
+}
+.docs-viewer-placeholder p {
+    margin: 4px 0;
+}
+.docs-placeholder-sub {
+    font-size: 0.85rem;
+}
+.docs-pdf-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+    background: #ffffff;
+}
+@media (max-width: 900px) {
+    .docs-layout {
+        grid-template-columns: 1fr;
+    }
+    .docs-viewer-frame-wrap {
+        height: 65vh;
+        min-height: 420px;
+    }
+}
 .help-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -1511,6 +1853,50 @@ table.students-modal-table td.col-center {
 }
 .help-box li { margin-bottom: 6px; }
 .help-box li:last-child { margin-bottom: 0; }
+.help-box.help-box-author {
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #fcd34d;
+    border-left-color: #d97706;
+}
+.help-author-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+.help-author-photo {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    flex-shrink: 0;
+}
+.help-author-name {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--primary-dark);
+}
+.help-author-role {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.35;
+    margin-top: 2px;
+}
+.help-box-author .help-author-contacts {
+    list-style: none;
+    padding-left: 0;
+    font-size: 0.85rem;
+    line-height: 1.55;
+}
+.help-box-author .about-author-box {
+    margin-top: 10px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    background: rgba(255, 255, 255, 0.72);
+    border-left-color: #d97706;
+}
 
 .about-card p { line-height: 1.6; color: var(--text); }
 .about-author-box {
@@ -1554,25 +1940,59 @@ table.students-modal-table td.col-center {
     body { background: #fff; padding: 0; }
     .card { box-shadow: none; border: none; padding: 0; }
     th { position: static; }
-    tr.group-pde, tr.group-dde, tr.group-epal, tr.tmima-row,
+    tr.group-pde, tr.group-dde, tr.group-epal, tr.group-foreas, tr.tmima-row,
     .stats-dash-card, .stats-dash-kpi, .stats-dash-progress-card { break-inside: avoid; }
 }
 
 /* ============================================================
-   17. ΕΟΡΤΑΣΤΙΚΟ ΕΦΕ ΔΕΚΕΜΒΡΙΟΥ (12ος ΜΗΝΑΣ - ON/OFF)
+   17. ΕΠΟΧΙΚΑ & ΕΟΡΤΑΣΤΙΚΑ ΕΦΕ (5 ΠΕΡΙΟΔΟΙ - ON/OFF)
    ============================================================ */
-body.is-december {
+/* 1. Χριστούγεννα (Δεκέμβριος) */
+body.festive-active.festive-theme-xmas {
     background:
         radial-gradient(circle at 10% 10%, rgba(96, 165, 250, 0.35) 0%, transparent 40%),
         radial-gradient(circle at 90% 8%, rgba(250, 204, 21, 0.30) 0%, transparent 38%),
         radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.10) 0%, transparent 45%),
         var(--bg);
 }
-body.is-december .page-header-banner {
+/* 2. Πρωτοχρονιά (1–15 Ιανουαρίου) */
+body.festive-active.festive-theme-newyear {
+    background:
+        radial-gradient(circle at 12% 10%, rgba(250, 204, 21, 0.34) 0%, transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(167, 139, 250, 0.30) 0%, transparent 40%),
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
+        var(--bg);
+}
+/* 3. Ορθόδοξο Πάσχα (±7 ημέρες) */
+body.festive-active.festive-theme-easter {
+    background:
+        radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(74, 222, 128, 0.25) 0%, transparent 40%),
+        radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.22) 0%, transparent 45%),
+        var(--bg);
+}
+/* 4. Καλοκαίρι (21 Ιουνίου – 31 Αυγούστου) */
+body.festive-active.festive-theme-summer {
+    background:
+        radial-gradient(circle at 15% 8%, rgba(251, 191, 36, 0.34) 0%, transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(14, 165, 233, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 50% 0%, rgba(253, 224, 71, 0.18) 0%, transparent 45%),
+        var(--bg);
+}
+/* 5. Έναρξη Σχολικού Έτους (Σεπτέμβριος) */
+body.festive-active.festive-theme-school {
+    background:
+        radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(234, 88, 12, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
+        var(--bg);
+}
+
+body.festive-active .page-header-banner {
     border: 1px solid rgba(254, 240, 138, 0.45);
     box-shadow: 0 6px 22px rgba(30, 58, 138, 0.28), 0 0 18px rgba(147, 197, 253, 0.3);
 }
-body.is-december .page-header-banner::before {
+body.festive-active .page-header-banner::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -1610,7 +2030,7 @@ body.is-december .page-header-banner::before {
     text-align: center;
 }
 
-/* Κουμπί On/Off «Καλές Γιορτές!» / «Καλή Χρονιά!» */
+/* Κουμπί On/Off εποχικών εφέ */
 .festive-banner-pill {
     display: inline-flex;
     align-items: center;
@@ -1656,14 +2076,14 @@ body.is-december .page-header-banner::before {
     box-shadow: none;
 }
 
-/* Κατάσταση OFF του εορταστικού εφέ */
-body.is-december.festive-off { background: var(--bg); }
-body.is-december.festive-off .page-header-banner {
+/* Κατάσταση OFF του εποχικού εφέ */
+body.festive-active.festive-off { background: var(--bg); }
+body.festive-active.festive-off .page-header-banner {
     border: none;
     box-shadow: 0 4px 14px rgba(30, 58, 138, 0.2);
 }
-body.is-december.festive-off .page-header-banner::before,
-body.is-december.festive-off .december-festive-bg {
+body.festive-active.festive-off .page-header-banner::before,
+body.festive-active.festive-off .december-festive-bg {
     display: none;
 }
 
@@ -1672,7 +2092,7 @@ body.is-december.festive-off .december-festive-bg {
     100% { opacity: 1; }
 }
 
-/* Χιονόπτωση & χρυσά αστεράκια */
+/* Κινούμενα εποχικά σωματίδια (Χιόνι, Κομφετί, Άνθη, Ηλιαχτίδες, Φύλλα) */
 .december-festive-bg {
     position: fixed;
     inset: 0;
@@ -1698,6 +2118,31 @@ body.is-december.festive-off .december-festive-bg {
     color: #0ea5e9;
     text-shadow: 0 0 6px rgba(255, 255, 255, 0.95), 0 0 12px rgba(56, 189, 248, 0.7);
 }
+.festive-flake.flake-crimson {
+    color: #ef4444;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 10px rgba(248, 113, 113, 0.65);
+}
+.festive-flake.flake-emerald {
+    color: #16a34a;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 10px rgba(74, 222, 128, 0.65);
+}
+.festive-flake.flake-violet {
+    color: #8b5cf6;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 10px rgba(167, 139, 250, 0.65);
+}
+.festive-flake.flake-rose {
+    color: #ec4899;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 10px rgba(244, 114, 182, 0.65);
+}
+.festive-flake.flake-sun {
+    color: #eab308;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 14px rgba(250, 204, 21, 0.85);
+}
+.festive-flake.flake-autumn {
+    color: #d97706;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 0 10px rgba(245, 158, 11, 0.6);
+}
+
 @keyframes festiveFall {
     0% { transform: translate3d(0, 0, 0) rotate(0deg); }
     50% { transform: translate3d(var(--drift-x, 30px), 52vh, 0) rotate(180deg); }
@@ -1706,7 +2151,7 @@ body.is-december.festive-off .december-festive-bg {
 
 @media (prefers-reduced-motion: reduce) {
     .festive-flake,
-    body.is-december .page-header-banner::before {
+    body.festive-active .page-header-banner::before {
         animation: none;
     }
 }

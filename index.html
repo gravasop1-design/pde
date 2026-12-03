@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ενιαία Φόρμα Προβολής Τμημάτων Μαθητείας</title>
-    <link rel="stylesheet" href="style.css?v=50">
+    <link rel="stylesheet" href="style.css?v=64">
 </head>
 <body>
 
@@ -35,10 +35,11 @@
         <button type="button" class="tab-btn active" data-tab="tab-tmimata">📋 Τμήματα</button>
         <button type="button" class="tab-btn" data-tab="tab-teachers">👨‍🏫 Εκπαιδευτικοί</button>
         <button type="button" class="tab-btn" data-tab="tab-students">🎓 Μαθητευόμενοι</button>
+        <button type="button" class="tab-btn" data-tab="tab-employers">🏢 Τοποθετήσεις</button>
         <button type="button" class="tab-btn" data-tab="tab-stats">📊 Στατιστικά</button>
+        <button type="button" class="tab-btn" data-tab="tab-docs">📚 Χρήσιμα Έγγραφα</button>
         <button type="button" class="tab-btn" data-tab="tab-settings">⚙️ Ρυθμίσεις</button>
         <button type="button" class="tab-btn" data-tab="tab-help">📖 Οδηγίες</button>
-        <button type="button" class="tab-btn" data-tab="tab-about">ℹ️ Σχετικά</button>
     </div>
 
     <!-- ============================================================
@@ -76,6 +77,11 @@
                         <option value="has_eneegyl">🟢 ΕΝΕΕΓΥΛ</option>
                         <option value="has_stopped">⛔ Διακοπές</option>
                         <option value="has_eae">👨‍🏫 Εκπαιδευτικός ΕΑΕ</option>
+                    </optgroup>
+                    <optgroup label="Αναθέσεις">
+                        <option value="has_initial">⚪ Αρχική</option>
+                        <option value="has_modification">🟢 Τροποποίηση</option>
+                        <option value="has_departure">🔴 Αποχώρηση</option>
                     </optgroup>
                     <optgroup label="Μέγεθος Τμήματος">
                         <option value="size_oligomeles">👥 Ολιγομελές (&lt;8)</option>
@@ -253,6 +259,68 @@
     </div>
 
     <!-- ============================================================
+         5Β. ΚΑΡΤΕΛΑ 4: ΤΟΠΟΘΕΤΗΣΕΙΣ (ΦΙΛΤΡΑ & ΚΑΤΑΛΟΓΟΣ ΤΟΠΟΘΕΤΗΣΕΩΝ)
+         ============================================================ -->
+    <div id="tab-employers" class="tab-pane">
+
+        <!-- 5Β.1. Φίλτρα ΠΔΕ, ΔΔΕ, ΕΠΑΛ, Ειδικότητας, Φορέα & Αναζήτησης -->
+        <div class="controls controls-compact">
+            <div class="filter-reset-item">
+                <span class="filter-reset-label">Φίλτρα</span>
+                <button type="button" id="resetEmployerFiltersBtn" class="btn btn-secondary">✖ Καθαρισμός</button>
+            </div>
+            <div class="filter-item">
+                <label for="employerPdeFilter">ΠΔΕ:</label>
+                <select id="employerPdeFilter"><option value="">-- Όλες οι ΠΔΕ --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="employerDdeFilter">ΔΔΕ:</label>
+                <select id="employerDdeFilter"><option value="">-- Όλες οι ΔΔΕ --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="employerEpalFilter">ΕΠΑΛ:</label>
+                <select id="employerEpalFilter"><option value="">-- Όλα τα ΕΠΑΛ --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="employerEidFilter">Ειδικότητα:</label>
+                <select id="employerEidFilter"><option value="">-- Όλες οι Ειδικότητες --</option></select>
+            </div>
+            <div class="filter-item">
+                <label for="employerForeasFilter">Φίλτρα:</label>
+                <select id="employerForeasFilter">
+                    <option value="">-- Όλες οι Τοποθετήσεις --</option>
+                    <optgroup label="Θέση">
+                        <option value="thesi_free">🟢 Ελεύθερη</option>
+                        <option value="thesi_reserved">🟣 Δεσμευμένη</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="employerSearchInput">Αναζήτηση:</label>
+                <input type="text" id="employerSearchInput" placeholder="Επωνυμία Φορέα, Μαθητευόμενος, ΕΠΑΛ, Ειδικότητα, Φορέας, Θέση...">
+            </div>
+        </div>
+
+        <!-- 5Β.2. Κάρτα Πίνακα Τοποθετήσεων -->
+        <div class="card">
+            <div class="card-header-flex">
+                <div class="card-title-group">
+                    <h2 id="employersListTitle">🏢 Κατάσταση Τοποθετήσεων (0)</h2>
+                    <button type="button" id="printEmployersBtn" class="btn btn-primary btn-header-print">🖨 Εκτύπωση / PDF</button>
+                </div>
+                <div class="tree-controls">
+                    <button type="button" id="employersGroupedBtn" class="btn-mini active">🗂️ Ομαδοποίηση</button>
+                    <button type="button" id="employersGroupByForeasBtn" class="btn-mini" title="Ενεργοποίηση/απενεργοποίηση ομαδοποίησης και ανά Επωνυμία Φορέα">+Ομάδα Φορέας</button>
+                    <button type="button" id="employersUngroupedBtn" class="btn-mini">📋 Χωρίς Ομαδοποίηση</button>
+                    <button type="button" id="expandAllEmployersBtn" class="btn-mini">▼ Ανάπτυξη Όλων</button>
+                    <button type="button" id="collapseAllEmployersBtn" class="btn-mini">▶ Σύμπτυξη Όλων</button>
+                </div>
+            </div>
+            <div id="employersTabTable" class="table-wrap"></div>
+        </div>
+    </div>
+
+    <!-- ============================================================
          6. ΚΑΡΤΕΛΑ 4: ΣΤΑΤΙΣΤΙΚΑ (ΑΝΑΛΥΤΙΚΟ ΤΑΜΠΛΟ ΣΤΑΤΙΣΤΙΚΩΝ)
          ============================================================ -->
     <div id="tab-stats" class="tab-pane">
@@ -283,6 +351,11 @@
                         <option value="has_eneegyl">🟢 ΕΝΕΕΓΥΛ</option>
                         <option value="has_stopped">⛔ Διακοπές</option>
                         <option value="has_eae">👨‍🏫 Εκπαιδευτικός ΕΑΕ</option>
+                    </optgroup>
+                    <optgroup label="Αναθέσεις">
+                        <option value="has_initial">⚪ Αρχική</option>
+                        <option value="has_modification">🟢 Τροποποίηση</option>
+                        <option value="has_departure">🔴 Αποχώρηση</option>
                     </optgroup>
                     <optgroup label="Μέγεθος Τμήματος">
                         <option value="size_oligomeles">👥 Ολιγομελές (&lt;8)</option>
@@ -319,6 +392,47 @@
     </div>
 
     <!-- ============================================================
+         6Β. ΚΑΡΤΕΛΑ: ΧΡΗΣΙΜΑ ΕΓΓΡΑΦΑ (ΠΡΟΒΟΛΗ PDF)
+         ============================================================ -->
+    <div id="tab-docs" class="tab-pane">
+        <div class="card">
+            <div class="card-header-flex">
+                <div class="card-title-group">
+                    <h2 id="docsListTitle">📚 Χρήσιμα Έγγραφα (PDF)</h2>
+                </div>
+            </div>
+            <div class="docs-layout">
+                <aside class="docs-sidebar">
+                    <div class="docs-search-wrap">
+                        <input type="text" id="docsSearchInput" placeholder="🔍 Αναζήτηση εγγράφου...">
+                    </div>
+                    <div id="docsList" class="docs-list"></div>
+                </aside>
+                <section class="docs-viewer-panel">
+                    <div id="docViewerToolbar" class="docs-viewer-toolbar" style="display:none;">
+                        <div class="docs-viewer-title-wrap">
+                            <span class="docs-viewer-icon">📄</span>
+                            <strong id="docViewerTitle">—</strong>
+                        </div>
+                        <div class="docs-viewer-actions">
+                            <a id="docOpenNewTabBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-header-print">↗ Άνοιγμα σε νέα καρτέλα</a>
+                            <a id="docDownloadBtn" href="#" download class="btn btn-success btn-header-print">⬇ Λήψη PDF</a>
+                        </div>
+                    </div>
+                    <div class="docs-viewer-frame-wrap">
+                        <div id="docViewerPlaceholder" class="docs-viewer-placeholder">
+                            <div class="docs-placeholder-icon">📄</div>
+                            <p><strong>Επιλέξτε ένα έγγραφο από τη λίστα αριστερά</strong></p>
+                            <p class="docs-placeholder-sub">Το επιλεγμένο αρχείο PDF θα προβληθεί απευθείας εδώ.</p>
+                        </div>
+                        <iframe id="docPdfFrame" class="docs-pdf-frame" title="Προβολή εγγράφου PDF" style="display:none;"></iframe>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
          7. ΚΑΡΤΕΛΑ 5: ΡΥΘΜΙΣΕΙΣ (ΦΟΡΤΩΣΗ ΑΡΧΕΙΩΝ EXCEL .XLSX)
          ============================================================ -->
     <div id="tab-settings" class="tab-pane">
@@ -327,10 +441,10 @@
                 <h2>⚙️ Διαχείριση Αρχείων Excel &amp; Ρυθμίσεις</h2>
             </div>
 
-            <!-- Πλαίσιο μαζικής επιλογής και ένδειξης κατάστασης των 4 αρχείων -->
+            <!-- Πλαίσιο μαζικής επιλογής και ένδειξης κατάστασης των 5 αρχείων -->
             <div class="single-upload-box">
                 <div class="upload-top-row">
-                    <label for="multiFiles" class="upload-main-label">📂 Επιλογή / Ενημέρωση Αρχείων Excel (Τμήματα, Αναθέσεις, Μαθητευόμενοι, Εκπαιδευτικοί):</label>
+                    <label for="multiFiles" class="upload-main-label">📂 Επιλογή / Ενημέρωση Αρχείων Excel (Τμήματα, Αναθέσεις, Μαθητευόμενοι, Εκπαιδευτικοί, Τοποθετήσεις):</label>
                     <input type="file" id="multiFiles" accept=".xlsx" multiple>
                 </div>
                 <div class="upload-statuses">
@@ -338,14 +452,15 @@
                     <span id="status2" class="status-pill">2. Αναθέσεις: ⏳ Αναζήτηση...</span>
                     <span id="status3" class="status-pill">3. Μαθητευόμενοι: ⏳ Αναζήτηση...</span>
                     <span id="status4" class="status-pill">4. Εκπαιδευτικοί: ⏳ Αναζήτηση...</span>
+                    <span id="status5" class="status-pill">5. Τοποθετήσεις: ⏳ Αναζήτηση...</span>
                 </div>
             </div>
-            <p class="settings-hint">💡 <em>Επιλέξτε τα 4 αρχεία Excel (.xlsx) από τον φάκελό σας για να ενημερωθούν τα δεδομένα.</em></p>
+            <p class="settings-hint">💡 <em>Επιλέξτε τα 5 αρχεία Excel (.xlsx) από τον φάκελό σας για να ενημερωθούν τα δεδομένα.</em></p>
         </div>
     </div>
 
     <!-- ============================================================
-         8. ΚΑΡΤΕΛΑ 6: ΟΔΗΓΙΕΣ ΧΡΗΣΗΣ ΕΦΑΡΜΟΓΗΣ
+         8. ΚΑΡΤΕΛΑ: ΟΔΗΓΙΕΣ ΧΡΗΣΗΣ & ΣΧΕΤΙΚΑ ΜΕ ΤΗΝ ΕΦΑΡΜΟΓΗ
          ============================================================ -->
     <div id="tab-help" class="tab-pane">
         <div class="card">
@@ -356,7 +471,7 @@
                 <div class="help-box">
                     <h3>⚙️ 1. Φόρτωση Αρχείων (Ρυθμίσεις)</h3>
                     <ul>
-                        <li>Επιλέξτε τα 4 αρχεία Excel (<strong>Τμήματα</strong>, <strong>Αναθέσεις</strong>, <strong>Μαθητευόμενοι</strong>, <strong>Εκπαιδευτικοί</strong>) από την καρτέλα <strong>⚙️ Ρυθμίσεις</strong> (σε web server φορτώνονται αυτόματα).</li>
+                        <li>Επιλέξτε τα 5 αρχεία Excel (<strong>Τμήματα</strong>, <strong>Αναθέσεις</strong>, <strong>Μαθητευόμενοι</strong>, <strong>Εκπαιδευτικοί</strong>, <strong>Τοποθετήσεις</strong>) από την καρτέλα <strong>⚙️ Ρυθμίσεις</strong> (σε web server φορτώνονται αυτόματα).</li>
                         <li>Η εφαρμογή αναγνωρίζει αυτόματα κάθε αρχείο και συνδέει τα δεδομένα του.</li>
                     </ul>
                 </div>
@@ -385,65 +500,37 @@
                         <li>Κλικ στον <strong>κωδικό τμήματος</strong> ανοίγει όλους τους μαθητευόμενους του τμήματος.</li>
                     </ul>
                 </div>
-                <div class="help-box help-box-wide">
-                    <h3>📊 5. Καρτέλα Στατιστικά</h3>
+                <div class="help-box">
+                    <h3>🏢 5. Καρτέλα Τοποθετήσεις</h3>
+                    <ul>
+                        <li>Προβάλλει τις τοποθετήσεις και τους φορείς υποδοχής από το αρχείο <em>Τοποθετήσεις.xlsx</em> (ΠΔΕ, ΔΔΕ, ΕΠΑΛ, Επωνυμία Φορέα, Φορέας, Ειδικότητα, Θέση, Μαθητευόμενος).</li>
+                        <li>Διαθέτει φίλτρα <strong>ΠΔΕ → ΔΔΕ → ΕΠΑΛ → Ειδικότητα</strong>, <strong>Φίλτρα</strong> (Θέση: Ελεύθερη/Δεσμευμένη, Φορέας), αναζήτηση, εναλλαγή <strong>Ομαδοποίησης</strong> / <strong>+Ομάδα Φορέας</strong> / <strong>Χωρίς Ομαδοποίηση</strong> και <strong>Εκτύπωση / PDF</strong>.</li>
+                        <li>Κλικ στην <strong>Επωνυμία Φορέα</strong> ανοίγει την αναλυτική καρτέλα με όλα τα στοιχεία της εγγραφής.</li>
+                    </ul>
+                </div>
+                <div class="help-box">
+                    <h3>📊 6. Καρτέλα Στατιστικά</h3>
                     <ul>
                         <li>Προβάλλει απευθείας το πλήρες <strong>Αναλυτικό Ταμπλό Στατιστικών</strong> με 8 δείκτες KPI, 2 μπάρες προόδου και 16 κάρτες ανάλυσης (φύλο, ημέρες, ΠΔΕ/ΔΔΕ/ΕΠΑΛ, ειδικότητες, κλάδους, ηλικιακό προφίλ, διακοπές, φόρτο εκπαιδευτικών και Μ.Ο. ηλικίας).</li>
                         <li>Διαθέτει ανεξάρτητα φίλτρα <strong>ΠΔΕ → ΔΔΕ → ΕΠΑΛ → Ειδικότητα</strong> &amp; <strong>Φίλτρα</strong>, καθώς και <strong>Εκτύπωση / PDF</strong> και <strong>💾 Λήψη Εικόνας (.png)</strong>.</li>
                     </ul>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================================
-         9. ΚΑΡΤΕΛΑ 7: ΠΕΡΙ (ΠΛΗΡΟΦΟΡΙΕΣ ΕΦΑΡΜΟΓΗΣ & ΔΗΜΙΟΥΡΓΟΥ)
-         ============================================================ -->
-    <div id="tab-about" class="tab-pane">
-        <div class="card about-card">
-            <div class="card-header-flex">
-                <h2>ℹ️ Σχετικά με την Εφαρμογή</h2>
-            </div>
-            <p><strong>Ενιαία Φόρμα Προβολής Τμημάτων Μαθητείας ΕΠΑΛ</strong></p>
-            <p>Εφαρμογή συγκεντρωτικής απεικόνισης, αναζήτησης και στατιστικής ανάλυσης τμημάτων, αναθέσεων εκπαιδευτικών και μαθητευομένων Μεταλυκειακού Έτους – Τάξης Μαθητείας.</p>
-
-            <div class="about-author-box">
-                <strong>Σχεδιασμός &amp; Ανάπτυξη:</strong> © 2026 Ραβασόπουλος Γιώργος - Πάτρα - <a href="mailto:grav@sch.gr" class="contact-link">✉️ grav@sch.gr</a>
-            </div>
-
-            <div class="about-contact-panel">
-                <div class="about-contact-panel-header">
-                    <h3>👤 Στοιχεία Επικοινωνίας</h3>
-                </div>
-                <div class="about-contact-panel-body">
-                    <div class="author-modal-list">
-                        <div class="author-modal-profile">
-                            <img src="author.jpg" alt="Ραβασόπουλος Γιώργος" class="author-modal-photo">
-                            <div class="detail-box author-modal-name-box">
-                                <div class="detail-label">Ονοματεπώνυμο</div>
-                                <div class="detail-val">Ραβασόπουλος Γιώργος</div>
-                            </div>
+                <div class="help-box help-box-author">
+                    <h3>👤 7. Σχετικά &amp; Στοιχεία Δημιουργού</h3>
+                    <div class="help-author-profile">
+                        <img src="author.jpg" alt="Ραβασόπουλος Γιώργος" class="help-author-photo">
+                        <div>
+                            <div class="help-author-name">Ραβασόπουλος Γιώργος</div>
+                            <div class="help-author-role">Συντονιστής Μεταλυκειακού Έτους – Τάξη Μαθητείας, ΠΔΕ Δυτικής Ελλάδας</div>
                         </div>
-                        <div class="detail-box">
-                            <div class="detail-label">Ιδιότητα &amp; Φορέας</div>
-                            <div class="detail-val">Συντονιστής Μεταλυκειακού Έτους - Τάξη Μαθητείας - Περιφερειακή Διεύθυνση Εκπαίδευσης Δυτικής Ελλάδας</div>
-                        </div>
-                        <div class="detail-box">
-                            <div class="detail-label">Email</div>
-                            <div class="detail-val"><a href="mailto:grav@sch.gr" class="contact-link">✉️ grav@sch.gr</a></div>
-                        </div>
-                        <div class="detail-box">
-                            <div class="detail-label">Τηλέφωνο</div>
-                            <div class="detail-val"><a href="tel:2610362429" class="contact-link">📞 2610362429</a></div>
-                        </div>
-                        <div class="detail-box">
-                            <div class="detail-label">Κινητό</div>
-                            <div class="detail-val"><a href="tel:6947734815" class="contact-link">📱 6947734815</a></div>
-                        </div>
-                        <div class="detail-box">
-                            <div class="detail-label">Διεύθυνση</div>
-                            <div class="detail-val">📍 Ακτή Δυμαίων 25Α &amp; Σκαγιοπουλείου, Τ.Κ. 26222, Πάτρα</div>
-                        </div>
+                    </div>
+                    <ul class="help-author-contacts">
+                        <li><strong>Email:</strong> <a href="mailto:grav@sch.gr" class="contact-link">✉️ grav@sch.gr</a></li>
+                        <li><strong>Τηλέφωνο:</strong> <a href="tel:2610362429" class="contact-link">📞 2610362429</a> &nbsp;|&nbsp; <strong>Κινητό:</strong> <a href="tel:6947734815" class="contact-link">📱 6947734815</a></li>
+                        <li><strong>Διεύθυνση:</strong> 📍 Ακτή Δυμαίων 25Α &amp; Σκαγιοπουλείου, Τ.Κ. 26222, Πάτρα</li>
+                    </ul>
+                    <div class="about-author-box">
+                        <strong>Σχεδιασμός &amp; Ανάπτυξη:</strong> © 2026 Ραβασόπουλος Γιώργος - Πάτρα - <a href="mailto:grav@sch.gr" class="contact-link">✉️ grav@sch.gr</a>
                     </div>
                 </div>
             </div>
@@ -479,6 +566,6 @@
 <!-- ============================================================
      12. ΚΥΡΙΟ ΑΡΧΕΙΟ ΛΟΓΙΚΗΣ ΕΦΑΡΜΟΓΗΣ (JAVASCRIPT)
      ============================================================ -->
-<script src="app.js?v=69"></script>
+<script src="app.js?v=91"></script>
 </body>
 </html>

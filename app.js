@@ -52,14 +52,17 @@
 
 // Κεντρικό αντικείμενο δεδομένων και ρυθμίσεων προβολής της εφαρμογής
 const state = {
-    datasets: { d1: [], d2: [], d3: [], d4: [] },
+    datasets: { d1: [], d2: [], d3: [], d4: [], d5: [] },
     allSections: [],
     currentFiltered: [],
     allTeachersList: [],
     allStudentsList: [],
+    allEmployersList: [],
     sectionsGrouped: true,
     teachersGrouped: true,
     studentsGrouped: true,
+    employersGrouped: true,
+    employersGroupByForeas: false,
     teachersBySection: new Map(),
     studentsBySection: new Map(),
     teachersInfoByAm: new Map(),
@@ -69,12 +72,51 @@ const state = {
     selectedTmimaId: ''
 };
 
-// Κανόνες αυτόματης αναγνώρισης των 4 αρχείων .xlsx (από όνομα ή κεφαλίδες)
+// Έλεγχος ύπαρξης λέξης-κλειδιού στις κεφαλίδες ενός αρχείου Excel
+const hasHeaderKeyword = (row, keywords) =>
+    Object.keys(row || {}).some(k => {
+        const nk = normalizeText(k);
+        return keywords.some(kw => nk.includes(kw));
+    });
+
+// Κανόνες αυτόματης αναγνώρισης των 5 αρχείων .xlsx (από όνομα ή κεφαλίδες)
 const FILE_CONFIGS = [
-    { index: 1, key: 'd1', url: 'Τμήματα.xlsx', label: '1. Τμήματα', match: (name, row) => name.includes('τμημα') || 'ΠΛΗΘΟΣ ΕΓΚΡΙΣΗΣ ΤΜΗΜΑΤΟΣ' in row },
-    { index: 2, key: 'd2', url: 'Αναθέσεις.xlsx', label: '2. Αναθέσεις', match: (name, row) => name.includes('αναθεσ') || 'Αρ. Τμήματος' in row },
-    { index: 3, key: 'd3', url: 'Μαθητευόμενοι.xlsx', label: '3. Μαθητευόμενοι', match: (name, row) => name.includes('μαθητ') || ('Α/Α ΤΜΗΜΑΤΟΣ' in row && 'ΕΠΩΝΥΜΟ' in row) },
-    { index: 4, key: 'd4', url: 'Εκπαιδευτικοί.xlsx', label: '4. Εκπαιδευτικοί', match: (name, row) => name.includes('εκπαιδ') || ('ΑΜ' in row && !('Αρ. Τμήματος' in row)) }
+    {
+        index: 1, key: 'd1', url: 'Τμήματα.xlsx', label: '1. Τμήματα',
+        matchName: (name) => name.includes('τμημα') || name.includes('classes_info'),
+        matchRow: (row) => 'ΠΛΗΘΟΣ ΕΓΚΡΙΣΗΣ ΤΜΗΜΑΤΟΣ' in row
+    },
+    {
+        index: 2, key: 'd2', url: 'Αναθέσεις.xlsx', label: '2. Αναθέσεις',
+        matchName: (name) => name.includes('αναθεσ') || name.includes('anatheseon') || name.includes('anathes'),
+        matchRow: (row) => !hasHeaderKeyword(row, ['τοποθετ', 'φορεα', 'εργοδοτ', 'επιχειρησ']) && 'Αρ. Τμήματος' in row
+    },
+    {
+        index: 3, key: 'd3', url: 'Μαθητευόμενοι.xlsx', label: '3. Μαθητευόμενοι',
+        matchName: (name) => name.includes('μαθητ') || name.includes('presences'),
+        matchRow: (row) => !hasHeaderKeyword(row, ['τοποθετ', 'φορεα', 'εργοδοτ', 'επιχειρησ']) && ('Α/Α ΤΜΗΜΑΤΟΣ' in row && 'ΕΠΩΝΥΜΟ' in row)
+    },
+    {
+        index: 4, key: 'd4', url: 'Εκπαιδευτικοί.xlsx', label: '4. Εκπαιδευτικοί',
+        matchName: (name) => name.includes('εκπαιδ') || name.includes('teacher'),
+        matchRow: (row) => 'ΑΜ' in row && !('Αρ. Τμήματος' in row)
+    },
+    {
+        index: 5, key: 'd5', url: 'Τοποθετήσεις.xlsx', label: '5. Τοποθετήσεις',
+        matchName: (name) => name.includes('τοποθετ') || name.includes('topothet'),
+        matchRow: (row) => hasHeaderKeyword(row, ['τοποθετ', 'φορεα', 'εργοδοτ', 'επιχειρησ', 'επωνυμια'])
+    }
+];
+
+// Κατάλογος εγγράφων PDF για την καρτέλα «Χρήσιμα Έγγραφα»
+// Προσθέστε νέα έγγραφα με σχετική διαδρομή (π.χ. 'pdfs/arxeio.pdf') ή πλήρες URL (π.χ. GitHub Pages).
+const USEFUL_DOCS = [
+    {
+        id: 'kanonismos-leitourgias',
+        title: 'Κανονισμός Λειτουργίας',
+        category: 'Κανονιστικό Πλαίσιο',
+        file: 'pdfs/Κανονισμός Λειτουργίας.pdf'
+    }
 ];
 
 // ============================================================
@@ -361,7 +403,7 @@ function extractEpalDirector(r) {
 function updateFileStatus(index, label, count, isOk = true) {
     const el = document.getElementById(`status${index}`);
     if (!el) return;
-    el.textContent = isOk ? `${label}: ✔ ${count}` : `${label}: ⚠️ Επιλέξτε το χειροκίνητα`;
+    el.textContent = isOk ? `${label}: ✔ ${count}` : `${label}: ⚠️ Χειροκίνητη επιλογή`;
     el.className = isOk ? 'status-pill loaded' : 'status-pill warn';
 }
 
@@ -492,7 +534,7 @@ async function parseXlsxBuffer(buf) {
 // 4. ΦΟΡΤΩΣΗ, ΔΙΑΣΥΝΔΕΣΗ & ΕΥΡΕΤΗΡΙΑΣΗ ΔΕΔΟΜΕΝΩΝ
 // ============================================================
 
-// Αυτόματη φόρτωση των 4 αρχείων Excel κατά την εκκίνηση (όταν τρέχει σε web server)
+// Αυτόματη φόρτωση των 5 αρχείων Excel κατά την εκκίνηση (όταν τρέχει σε web server)
 async function autoLoadExcelFiles() {
     // Αν ανοίγει τοπικά (file://), ο browser μπλοκάρει το fetch λόγω CORS:
     // Αποφεύγουμε τα σφάλματα στην κονσόλα και ανοίγουμε κατευθείαν τις Ρυθμίσεις.
@@ -539,11 +581,12 @@ const _k3 = [103, 114, 97, 118, 64, 115, 99, 104, 46, 103, 114];
 const _dec = (arr) => String.fromCharCode(...arr);
 
 function _haltApp() {
-    state.datasets = { d1: [], d2: [], d3: [], d4: [] };
+    state.datasets = { d1: [], d2: [], d3: [], d4: [], d5: [] };
     state.allSections = [];
     state.currentFiltered = [];
     state.allTeachersList = [];
     state.allStudentsList = [];
+    state.allEmployersList = [];
     document.body.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:center; min-height:90vh; font-family:'Segoe UI',sans-serif;">
             <div style="background:#fff; border:1px solid #cbd5e1; border-top:6px solid #dc2626; border-radius:12px; padding:32px 40px; max-width:480px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.1);">
@@ -560,7 +603,7 @@ function _haltApp() {
 function _syncLayoutState() {
     const t1 = _dec(_k1), t2 = _dec(_k2), t3 = _dec(_k3);
     const badge = document.querySelector('.page-header-banner #authorBadgeBtn');
-    const about = document.querySelector('#tab-about .about-author-box');
+    const about = document.querySelector('#tab-help .about-author-box');
     if (!badge || !about) _haltApp();
 
     const bText = normalizeText(badge.textContent);
@@ -727,6 +770,9 @@ function rebuildData() {
         const stoppedCount = students.filter(isStudentStopped).length;
         const eneegylCount = students.filter(isStudentEneegyl).length;
         const hasEaeTeacher = teachers.some(isTeacherEae);
+        const hasInitialAssign = teachers.some(isAssignmentInitial);
+        const hasModAssign = teachers.some(isAssignmentModification);
+        const hasDepAssign = teachers.some(isAssignmentDeparture);
 
         const teacherTokens = teachers.map(t => `${t['Εκπαιδευτικός'] || ''} ${t['ΑΜ'] || ''} ${t['Κλάδος'] || ''} ${isTeacherEae(t) ? 'εαε ειδικη αγωγη' : ''}`).join(' ');
         const studentTokens = students.map(s => `${s['ΕΠΩΝΥΜΟ'] || ''} ${s['ΟΝΟΜΑ'] || ''}`).join(' ');
@@ -739,6 +785,9 @@ function rebuildData() {
             stoppedCount,
             eneegylCount,
             hasEaeTeacher,
+            hasInitialAssign,
+            hasModAssign,
+            hasDepAssign,
             teaCount: teachers.length,
             searchIndex: normalizeText(`${sec.id} ${sec.eid} ${sec.epal} ${epalDirector} ${sec.dde} ${sec.pde} ${sec.day} ${teacherTokens} ${studentTokens}`)
         };
@@ -750,6 +799,7 @@ function rebuildData() {
     );
     buildTeachersDirectory();
     buildStudentsDirectory();
+    buildEmployersDirectory();
     populateFilterDropdowns();
     applyFilter();
     populateStatsFilterDropdowns();
@@ -820,6 +870,9 @@ function applyFilter() {
         if (statusVal === 'has_eneegyl' && s.eneegylCount === 0) return false;
         if (statusVal === 'has_stopped' && s.stoppedCount === 0) return false;
         if (statusVal === 'has_eae' && !s.hasEaeTeacher) return false;
+        if (statusVal === 'has_initial' && !s.hasInitialAssign) return false;
+        if (statusVal === 'has_modification' && !s.hasModAssign) return false;
+        if (statusVal === 'has_departure' && !s.hasDepAssign) return false;
         if (statusVal === 'size_oligomeles' && !(s.stuCount < 8)) return false;
         if (statusVal === 'size_plires_mikro' && !(s.stuCount > 7 && s.stuCount < 13)) return false;
         if (statusVal === 'size_plires_megalo' && !(s.stuCount > 12)) return false;
@@ -840,10 +893,10 @@ function applyFilter() {
 // 6. ΑΠΕΙΚΟΝΙΣΗ ΙΕΡΑΡΧΙΚΟΥ ΠΙΝΑΚΑ ΤΜΗΜΑΤΩΝ
 // ============================================================
 
-// Δημιουργία λίστας εκπαιδευτικών τμήματος με ένδειξη τύπου ανάθεσης (⚪/🟢/🔴) & ΕΑΕ
-function buildSectionTeachersHtml(tmimaId) {
+// Εξαγωγή μοναδικών εκπαιδευτικών τμήματος με ενδείξεις τύπου ανάθεσης & ΕΑΕ
+function getSectionTeachersEntries(tmimaId) {
     const rawTeachers = state.teachersBySection.get(tmimaId) || [];
-    if (!rawTeachers.length) return '—';
+    if (!rawTeachers.length) return [];
 
     const uniqMap = new Map();
     rawTeachers.forEach(t => {
@@ -876,25 +929,67 @@ function buildSectionTeachersHtml(tmimaId) {
         }
     });
 
-    const teachersList = Array.from(uniqMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'el'));
+    return Array.from(uniqMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'el'));
+}
+
+// Μέτρηση πλάτους ονοματεπωνύμων & ενδείξεων ώστε τα κυκλάκια να στοιχίζονται όσο πιο κοντά γίνεται στα ονόματα
+let _teacherNameMeasureCtx = null;
+function measureTeacherNamePx(text) {
+    if (!text) return 0;
+    if (!_teacherNameMeasureCtx) {
+        const canvas = document.createElement('canvas');
+        _teacherNameMeasureCtx = canvas.getContext('2d');
+    }
+    if (!_teacherNameMeasureCtx) return text.length * 7.2;
+    _teacherNameMeasureCtx.font = '700 11.84px "Segoe UI", Tahoma, Geneva, Verdana, sans-serif';
+    return _teacherNameMeasureCtx.measureText(text).width;
+}
+
+function computeSectionTeachersColumnsStyle(list) {
+    let maxNamePx = 0;
+    let maxDots = 0;
+    let anyEae = false;
+
+    list.forEach(item => {
+        const entries = getSectionTeachersEntries(item.id);
+        entries.forEach(t => {
+            const w = measureTeacherNamePx(t.name);
+            if (w > maxNamePx) maxNamePx = w;
+            const dotsCount = (t.hasInitial ? 1 : 0) + (t.hasModification ? 1 : 0) + (t.hasDeparture ? 1 : 0);
+            if (dotsCount > maxDots) maxDots = dotsCount;
+            if (t.isEae) anyEae = true;
+        });
+    });
+
+    const nameColPx = maxNamePx > 0 ? Math.min(185, Math.max(70, Math.ceil(maxNamePx) + 4)) : 185;
+    const dotsColPx = maxDots >= 3 ? 42 : (maxDots === 2 ? 30 : 18);
+    const eaeColPx = anyEae ? 34 : 0;
+
+    return `--teacher-name-col:${nameColPx}px; --teacher-dots-col:${dotsColPx}px; --teacher-eae-col:${eaeColPx}px;`;
+}
+
+// Δημιουργία λίστας εκπαιδευτικών τμήματος με ένδειξη τύπου ανάθεσης (⚪/🟢/🔴) & ΕΑΕ
+function buildSectionTeachersHtml(tmimaId) {
+    const teachersList = getSectionTeachersEntries(tmimaId);
     if (!teachersList.length) return '—';
 
     const safeTmima = escapeHTML(tmimaId);
     const itemsHtml = teachersList.map(t => {
         const nameHtml = t.key
             ? `<button type="button" class="student-link section-teacher-link" data-teacher-details-key="${escapeHTML(t.key)}" data-back-tmima="${safeTmima}">${escapeHTML(t.name)}</button>`
-            : `<span>${escapeHTML(t.name)}</span>`;
+            : `<span class="section-teacher-name">${escapeHTML(t.name)}</span>`;
 
         const dots = [];
         if (t.hasInitial) dots.push('<span class="section-assign-dot" title="Αρχική Ανάθεση">⚪</span>');
         if (t.hasModification) dots.push('<span class="section-assign-dot" title="Τροποποίηση Ανάθεσης">🟢</span>');
         if (t.hasDeparture) dots.push('<span class="section-assign-dot" title="Αποχώρηση">🔴</span>');
-        const dotsHtml = dots.length ? `<span class="section-teacher-dots">${dots.join('')}</span>` : '';
+        const dotsHtml = `<span class="section-teacher-dots">${dots.join('')}</span>`;
 
         const eaeTag = t.isEae
             ? `<span class="badge badge-eae-inline" title="Εκπαιδευτικός Ειδικής Αγωγής (ΕΑΕ)">ΕΑΕ</span>`
             : '';
-        return `<div class="section-teacher-item">${nameHtml}${dotsHtml}${eaeTag}</div>`;
+        const eaeHtml = `<span class="section-teacher-eae">${eaeTag}</span>`;
+        return `<div class="section-teacher-item">${nameHtml}${eaeHtml}${dotsHtml}</div>`;
     }).join('');
 
     return `<div class="section-teachers-list">${itemsHtml}</div>`;
@@ -927,9 +1022,10 @@ function renderSectionRowHtml(item, { grouped, extraClasses = [] }) {
         ? `<span class="click-pill seats-eneegyl-pill" data-action="students" data-id="${safeId}" title="${item.eneegylCount} μαθητευόμενοι ΕΝΕΕΓΥΛ">🟢 ${item.eneegylCount}</span>`
         : `<span class="click-pill seats-eneegyl-pill pill-placeholder">🟢 0</span>`;
 
+    const activeStuCount = Math.max(0, item.stuCount - item.stoppedCount);
     const seatsBtn = `
         <div class="students-cell-wrap">
-            <span class="click-pill seats-pill ${item.stuCount === 0 ? 'seats-warn' : ''}" data-action="students" data-id="${safeId}" title="Σύνολο: ${item.stuCount} (Ενεργοί: ${item.stuCount - item.stoppedCount})">${item.stuCount}</span>
+            <span class="click-pill seats-pill ${item.stuCount === 0 ? 'seats-warn' : ''}" data-action="students" data-id="${safeId}" title="Εγγεγραμμένοι: ${item.stuCount} / Ενεργοί: ${activeStuCount}">${item.stuCount}/${activeStuCount}</span>
             ${stoppedBadge}
             ${eneegylBadge}
         </div>
@@ -987,6 +1083,8 @@ function renderGroupedTable(list) {
         return;
     }
 
+    const teachersColStyle = computeSectionTeachersColumnsStyle(list);
+
     if (!grouped) {
         const sortedFlat = [...list].sort((a, b) =>
             a.pde.localeCompare(b.pde, 'el') ||
@@ -997,15 +1095,15 @@ function renderGroupedTable(list) {
         );
 
         wrap.innerHTML = `
-            <table class="main-sections-flat-table">
+            <table class="main-sections-flat-table" style="${teachersColStyle}">
                 <colgroup>
                     <col style="width:5%">
                     <col style="width:11.5%">
                     <col style="width:14.5%">
                     <col style="width:21%">
-                    <col style="width:14%">
-                    <col style="width:18%">
-                    <col style="width:16%">
+                    <col style="width:164px">
+                    <col style="width:auto">
+                    <col style="width:195px">
                 </colgroup>
                 <thead>
                     <tr>
@@ -1015,9 +1113,18 @@ function renderGroupedTable(list) {
                         <th>Ειδικότητα</th>
                         <th>
                             Τμήμα
-                            <span class="th-sub">[Κωδικός / Ημέρα - Αναθέσεις]</span>
+                            <span class="th-sub th-sub-tmima-grid">
+                                <span class="th-sub-tmima-stack">
+                                    <span>[Κωδικός]</span>
+                                    <span>[Ημέρα]</span>
+                                </span>
+                                <span>[Αναθέσεις]</span>
+                            </span>
                         </th>
-                        <th>Εκπαιδευτικοί</th>
+                        <th>
+                            Εκπαιδευτικοί
+                            <span class="th-sub">[ΕΑΕ - Τύπος Αναθέσεων]</span>
+                        </th>
                         <th>
                             Μαθητές
                             <span class="th-sub">[Πλήθος - Διακοπές - ΕΝΕΕΓΥΛ]</span>
@@ -1045,15 +1152,16 @@ function renderGroupedTable(list) {
     });
 
     const formatBadge = (secCount, stuCount, stopCount, eneegylCount) => {
-        const parts = [`Τμήματα: ${secCount}`, `Μαθητές: ${stuCount}`];
+        const activeCount = Math.max(0, stuCount - stopCount);
+        const parts = [`Τμήματα: ${secCount}`, `Μαθητές: ${stuCount}/${activeCount}`];
         if (stopCount > 0 && statusFilter !== 'has_eneegyl') parts.push(`⛔ ${stopCount}`);
         if (eneegylCount > 0 && statusFilter !== 'has_stopped') parts.push(`🟢 ${eneegylCount}`);
 
-        return `<span class="group-badge">${parts.join(' | ')}</span>`;
+        return `<span class="group-badge" title="Μαθητές: ${stuCount} εγγεγραμμένοι / ${activeCount} ενεργοί">${parts.join(' | ')}</span>`;
     };
 
     let html = `
-        <table class="main-sections-table">
+        <table class="main-sections-table" style="${teachersColStyle}">
             <colgroup>
                 <col class="col-eid">
                 <col class="col-tmima">
@@ -1065,9 +1173,18 @@ function renderGroupedTable(list) {
                     <th>Ειδικότητα</th>
                     <th>
                         Τμήμα
-                        <span class="th-sub">[Κωδικός / Ημέρα - Αναθέσεις]</span>
+                        <span class="th-sub th-sub-tmima-grid">
+                            <span class="th-sub-tmima-stack">
+                                <span>[Κωδικός]</span>
+                                <span>[Ημέρα]</span>
+                            </span>
+                            <span>[Αναθέσεις]</span>
+                        </span>
                     </th>
-                    <th>Εκπαιδευτικοί</th>
+                    <th>
+                        Εκπαιδευτικοί
+                        <span class="th-sub">[ΕΑΕ - Τύπος Αναθέσεων]</span>
+                    </th>
                     <th>
                         Μαθητές
                         <span class="th-sub">[Πλήθος - Διακοπές - ΕΝΕΕΓΥΛ]</span>
@@ -1212,6 +1329,28 @@ function buildEpalMainHtml(ddeName, epalName) {
     `;
 }
 
+// Έλεγχος αν ο γονικός φορέας (4ο επίπεδο) μίας γραμμής είναι συμπτυγμένος
+function isParentForeasCollapsed(scope, el) {
+    const foreasClass = Array.from(el.classList).find(c => c.startsWith('child-of-foreas-'));
+    if (!foreasClass) return false;
+    const foreasKey = foreasClass.replace('child-of-', '');
+    const foreasRow = scope.querySelector(`tr.group-foreas[data-foreas="${foreasKey}"]`);
+    return foreasRow?.getAttribute('data-collapsed') === 'true';
+}
+
+// Ανάπτυξη / σύμπτυξη γραμμών ενός Φορέα (4ο επίπεδο)
+function toggleForeas(foreasKey, rowEl) {
+    const scope = rowEl.closest('table') || document;
+    const nextState = rowEl.getAttribute('data-collapsed') !== 'true';
+    rowEl.setAttribute('data-collapsed', String(nextState));
+    const arrow = rowEl.querySelector('.toggle-arrow');
+    if (arrow) arrow.textContent = nextState ? '▶' : '▼';
+
+    scope.querySelectorAll(`.child-of-${foreasKey}`).forEach(el => {
+        el.style.display = nextState ? 'none' : '';
+    });
+}
+
 // Ανάπτυξη / σύμπτυξη γραμμών ενός ΕΠΑΛ
 function toggleEpal(epalKey, rowEl) {
     const scope = rowEl.closest('table') || document;
@@ -1220,7 +1359,13 @@ function toggleEpal(epalKey, rowEl) {
     rowEl.querySelector('.toggle-arrow').textContent = nextState ? '▶' : '▼';
 
     scope.querySelectorAll(`.child-of-${epalKey}`).forEach(el => {
-        el.style.display = nextState ? 'none' : '';
+        if (nextState) {
+            el.style.display = 'none';
+        } else if (el.classList.contains('group-foreas')) {
+            el.style.display = '';
+        } else {
+            el.style.display = isParentForeasCollapsed(scope, el) ? 'none' : '';
+        }
     });
 }
 
@@ -1240,8 +1385,15 @@ function toggleDde(ddeKey, rowEl) {
             const epalClass = Array.from(el.classList).find(c => c.startsWith('child-of-epal-'));
             const epalKey = epalClass ? epalClass.replace('child-of-', '') : '';
             const epalRow = scope.querySelector(`tr.group-epal[data-epal="${epalKey}"]`);
-            const epalCollapsed = epalRow?.getAttribute('data-collapsed') === 'true';
-            el.style.display = epalCollapsed ? 'none' : '';
+            if (epalRow?.getAttribute('data-collapsed') === 'true') {
+                el.style.display = 'none';
+                return;
+            }
+            if (el.classList.contains('group-foreas')) {
+                el.style.display = '';
+            } else {
+                el.style.display = isParentForeasCollapsed(scope, el) ? 'none' : '';
+            }
         }
     });
 }
@@ -1273,8 +1425,15 @@ function togglePde(pdeKey, rowEl) {
                 const epalClass = Array.from(el.classList).find(c => c.startsWith('child-of-epal-'));
                 const epalKey = epalClass ? epalClass.replace('child-of-', '') : '';
                 const epalRow = scope.querySelector(`tr.group-epal[data-epal="${epalKey}"]`);
-                const epalCollapsed = epalRow?.getAttribute('data-collapsed') === 'true';
-                el.style.display = epalCollapsed ? 'none' : '';
+                if (epalRow?.getAttribute('data-collapsed') === 'true') {
+                    el.style.display = 'none';
+                    return;
+                }
+                if (el.classList.contains('group-foreas')) {
+                    el.style.display = '';
+                } else {
+                    el.style.display = isParentForeasCollapsed(scope, el) ? 'none' : '';
+                }
             }
         }
     });
@@ -1284,19 +1443,25 @@ function togglePde(pdeKey, rowEl) {
 function toggleAllGroups(collapse, containerSelector = '#allSectionsTable') {
     const container = document.querySelector(containerSelector);
     if (!container) return;
-    container.querySelectorAll('tr.group-pde, tr.group-dde, tr.group-epal').forEach(row => {
+    container.querySelectorAll('tr.group-pde, tr.group-dde, tr.group-epal, tr.group-foreas').forEach(row => {
         row.setAttribute('data-collapsed', String(collapse));
         const arrow = row.querySelector('.toggle-arrow');
         if (arrow) arrow.textContent = collapse ? '▶' : '▼';
     });
-    container.querySelectorAll('tr.group-dde, tr.group-epal, tr.tmima-row').forEach(row => {
+    container.querySelectorAll('tr.group-dde, tr.group-epal, tr.group-foreas[class*="child-of-"], tr.tmima-row').forEach(row => {
         row.style.display = collapse ? 'none' : '';
     });
 }
 
-// Ενιαίος χειριστής κλικ σε γραμμές ομαδοποίησης (ΠΔΕ / ΔΔΕ / ΕΠΑΛ)
+// Ενιαίος χειριστής κλικ σε γραμμές ομαδοποίησης (ΠΔΕ / ΔΔΕ / ΕΠΑΛ / Φορέας)
 function handleGroupRowClick(e) {
-    if (e.target.closest('.epal-contact-info')) return true;
+    if (e.target.closest('.epal-contact-info') || e.target.closest('.foreas-info-btn')) return true;
+
+    const foreasRow = e.target.closest('tr.group-foreas');
+    if (foreasRow) {
+        toggleForeas(foreasRow.getAttribute('data-foreas'), foreasRow);
+        return true;
+    }
 
     const epalRow = e.target.closest('tr.group-epal');
     if (epalRow) {
@@ -1796,16 +1961,105 @@ function initHeaderLiveClock(container) {
     container.appendChild(clockEl);
 }
 
-// Αρχικοποίηση χιονόπτωσης, κουμπιού On/Off («Καλές Γιορτές!» τον Δεκέμβριο, «Καλή Χρονιά!» τον Ιανουάριο) & ρολογιού
+// Αυτόματος υπολογισμός ημερομηνίας Ορθόδοξου Πάσχα (Γρηγοριανό ημερολόγιο, 1900–2099)
+function getOrthodoxEasterDate(year) {
+    const a = year % 4;
+    const b = year % 7;
+    const c = year % 19;
+    const d = (19 * c + 15) % 30;
+    const e = (2 * a + 4 * b - d + 34) % 7;
+    const month = Math.floor((d + e + 114) / 31);
+    const day = ((d + e + 114) % 31) + 1;
+    const dt = new Date(year, month - 1, day);
+    dt.setDate(dt.getDate() + 13);
+    return dt;
+}
+
+// Καθορισμός ενεργού εποχικού / εορταστικού θέματος (5 αυτόματες περίοδοι + προεπισκόπηση με ?theme=...)
+function getActiveSeasonalTheme(now = new Date()) {
+    const THEMES = {
+        xmas: {
+            id: 'xmas',
+            label: '🎄 Καλές Γιορτές!',
+            symbols: ['❄', '❅', '❆', '✦', '❄', '✧'],
+            variants: ['', 'flake-gold', 'flake-ice'],
+            count: 42
+        },
+        newyear: {
+            id: 'newyear',
+            label: '🎉 Καλή Χρονιά!',
+            symbols: ['✦', '★', '✧', '◆', '●', '✨'],
+            variants: ['flake-gold', 'flake-crimson', 'flake-emerald', 'flake-ice', 'flake-violet'],
+            count: 44
+        },
+        easter: {
+            id: 'easter',
+            label: '🐣 Καλό Πάσχα!',
+            symbols: ['🌸', '🌼', '✿', '❀', '✦', '✧'],
+            variants: ['flake-rose', 'flake-gold', 'flake-emerald'],
+            count: 36
+        },
+        summer: {
+            id: 'summer',
+            label: '☀️ Καλό Καλοκαίρι!',
+            symbols: ['☀', '✦', '✧', '✺', '☀', '✧'],
+            variants: ['flake-gold', 'flake-ice', 'flake-sun'],
+            count: 34
+        },
+        school: {
+            id: 'school',
+            label: '🎓 Καλή Σχολική Χρονιά!',
+            symbols: ['🍂', '🍁', '✦', '✧', '🍂', '★'],
+            variants: ['flake-autumn', 'flake-gold', 'flake-crimson'],
+            count: 36
+        }
+    };
+
+    // Δυνατότητα προεπισκόπησης μέσω URL: ?theme=xmas | newyear | easter | summer | school
+    try {
+        const param = new URLSearchParams(window.location.search).get('theme')?.toLowerCase();
+        if (param && THEMES[param]) return { ...THEMES[param], forcedPreview: true };
+    } catch {}
+
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1; // 1..12
+    const d = now.getDate();
+
+    // 1. Χριστούγεννα: 1 Δεκ. – 31 Δεκ.
+    if (m === 12) return THEMES.xmas;
+
+    // 2. Πρωτοχρονιά: 1 Ιαν. – 15 Ιαν.
+    if (m === 1 && d <= 15) return THEMES.newyear;
+
+    // 3. Ορθόδοξο Πάσχα: 7 ημέρες πριν – 7 ημέρες μετά την Κυριακή του Πάσχα
+    const easter = getOrthodoxEasterDate(y);
+    const todayMid = new Date(y, now.getMonth(), d);
+    const diffDays = Math.round((todayMid - easter) / 86400000);
+    if (diffDays >= -7 && diffDays <= 7) {
+        return {
+            ...THEMES.easter,
+            label: diffDays >= 0 ? '🐣 Χριστός Ανέστη!' : '🐣 Καλό Πάσχα!'
+        };
+    }
+
+    // 4. Καλοκαίρι: 21 Ιουν. – 31 Αυγ.
+    if ((m === 6 && d >= 21) || m === 7 || m === 8) return THEMES.summer;
+
+    // 5. Έναρξη Σχολικού Έτους: 1 Σεπτ. – 30 Σεπτ.
+    if (m === 9) return THEMES.school;
+
+    return null;
+}
+
+// Αρχικοποίηση εποχικών εφέ (5 περίοδοι με On/Off) & ρολογιού επικεφαλίδας
 function initDecemberFestiveEffect() {
     const headerFlex = document.querySelector('.header-top-flex');
     const authorWrap = headerFlex?.querySelector('.header-author-meta') || headerFlex?.querySelector('.author-badge')?.parentElement || null;
 
-    const currentMonth = new Date().getMonth(); // 11 = Δεκέμβριος, 0 = Ιανουάριος
-    const isFestiveMonth = currentMonth === 11 || currentMonth === 0;
+    const activeTheme = getActiveSeasonalTheme(new Date());
 
-    if (isFestiveMonth) {
-        document.body.classList.add('is-december');
+    if (activeTheme) {
+        document.body.classList.add('is-december', 'festive-active', `festive-theme-${activeTheme.id}`);
 
         let centerWrap = headerFlex?.querySelector('.header-center-meta') || null;
         if (headerFlex && authorWrap && !centerWrap) {
@@ -1814,21 +2068,20 @@ function initDecemberFestiveEffect() {
             headerFlex.insertBefore(centerWrap, authorWrap);
         }
 
-        // 1. Χιονόπτωση & χρυσά αστεράκια
+        // 1. Κινούμενα εποχικά στοιχεία (νιφάδες, κομφετί, άνθη, ηλιαχτίδες, φύλλα)
         if (!document.getElementById('decemberFestiveBg')) {
             const layer = document.createElement('div');
             layer.id = 'decemberFestiveBg';
-            layer.className = 'december-festive-bg';
+            layer.className = `december-festive-bg festive-bg-${activeTheme.id}`;
             layer.setAttribute('aria-hidden', 'true');
 
-            const symbols = ['❄', '❅', '❆', '✦', '❄', '✧'];
-            const count = 42;
+            const { symbols, variants, count } = activeTheme;
             const frag = document.createDocumentFragment();
 
             for (let i = 0; i < count; i++) {
                 const flake = document.createElement('span');
-                const variant = i % 3 === 0 ? ' flake-gold' : (i % 3 === 1 ? ' flake-ice' : '');
-                flake.className = `festive-flake${variant}`;
+                const variant = variants[i % variants.length];
+                flake.className = variant ? `festive-flake ${variant}` : 'festive-flake';
                 flake.textContent = symbols[i % symbols.length];
 
                 const left = ((i * 29 + 7) % 97) + 1;
@@ -1851,29 +2104,29 @@ function initDecemberFestiveEffect() {
             document.body.prepend(layer);
         }
 
-        // 2. Διαδραστική εορταστική ετικέτα On/Off στο header banner (Δεκέμβριο & Ιανουάριο)
+        // 2. Διαδραστική εποχική ετικέτα On/Off στο header banner
         if (centerWrap && !centerWrap.querySelector('.festive-banner-pill')) {
             const storageKey = 'decemberFestiveEnabled';
-            let isEnabled = false;
-            try {
-                const saved = localStorage.getItem(storageKey);
-                if (saved === 'true') isEnabled = true;
-            } catch {}
-
-            const greetingLabel = currentMonth === 0 ? '🎉 Καλή Χρονιά!' : '🎄 Καλές Γιορτές!';
+            let isEnabled = Boolean(activeTheme.forcedPreview);
+            if (!activeTheme.forcedPreview) {
+                try {
+                    const saved = localStorage.getItem(storageKey);
+                    if (saved === 'true') isEnabled = true;
+                } catch {}
+            }
 
             const pill = document.createElement('button');
             pill.type = 'button';
             pill.className = 'festive-banner-pill';
-            pill.innerHTML = `${greetingLabel} <span class="festive-toggle-dot" aria-hidden="true"></span>`;
+            pill.innerHTML = `${activeTheme.label} <span class="festive-toggle-dot" aria-hidden="true"></span>`;
 
             const applyFestiveState = (enabled) => {
                 document.body.classList.toggle('festive-off', !enabled);
                 pill.classList.toggle('is-off', !enabled);
                 pill.setAttribute('aria-pressed', String(enabled));
                 pill.title = enabled
-                    ? 'Εορταστικό εφέ: Ενεργό (κλικ για απενεργοποίηση)'
-                    : 'Εορταστικό εφέ: Ανενεργό (κλικ για ενεργοποίηση)';
+                    ? 'Εποχικό εφέ: Ενεργό (κλικ για απενεργοποίηση)'
+                    : 'Εποχικό εφέ: Ανενεργό (κλικ για ενεργοποίηση)';
             };
 
             applyFestiveState(isEnabled);
@@ -1902,7 +2155,7 @@ window.addEventListener('DOMContentLoaded', () => {
     initDecemberFestiveEffect();
     const layoutObserver = new MutationObserver(() => _syncLayoutState());
     const bannerEl = document.querySelector('.page-header-banner');
-    const aboutEl = document.querySelector('#tab-about');
+    const aboutEl = document.querySelector('#tab-help');
     if (bannerEl) layoutObserver.observe(bannerEl, { childList: true, characterData: true, attributes: true, subtree: true });
     if (aboutEl) layoutObserver.observe(aboutEl, { childList: true, characterData: true, attributes: true, subtree: true });
     autoLoadExcelFiles();
@@ -1927,7 +2180,9 @@ document.getElementById('multiFiles').addEventListener('change', async (e) => {
                 const fname = normalizeText(file.name);
                 const firstRow = parsed.at(0) || {};
 
-                const matchedCfg = FILE_CONFIGS.find(cfg => cfg.match(fname, firstRow));
+                const matchedCfg =
+                    FILE_CONFIGS.find(cfg => cfg.matchName(fname)) ||
+                    FILE_CONFIGS.find(cfg => cfg.matchRow(firstRow));
                 if (matchedCfg) {
                     state.datasets[matchedCfg.key] = parsed;
                     updateFileStatus(matchedCfg.index, matchedCfg.label, parsed.length, true);
@@ -2880,6 +3135,9 @@ function getStatsFilteredSections() {
         if (statusVal === 'has_eneegyl' && s.eneegylCount === 0) return false;
         if (statusVal === 'has_stopped' && s.stoppedCount === 0) return false;
         if (statusVal === 'has_eae' && !s.hasEaeTeacher) return false;
+        if (statusVal === 'has_initial' && !s.hasInitialAssign) return false;
+        if (statusVal === 'has_modification' && !s.hasModAssign) return false;
+        if (statusVal === 'has_departure' && !s.hasDepAssign) return false;
         if (statusVal === 'size_oligomeles' && !(s.stuCount < 8)) return false;
         if (statusVal === 'size_plires_mikro' && !(s.stuCount > 7 && s.stuCount < 13)) return false;
         if (statusVal === 'size_plires_megalo' && !(s.stuCount > 12)) return false;
@@ -3322,6 +3580,14 @@ function buildTeachersDirectory() {
     state.allTeachersList = Array.from(tMap.values()).map(t => {
         const locMap = new Map();
 
+        const getAssignDate = (a) => formatDate(
+            a['Ημερομηνία'] ||
+            a['ΗΜΕΡΟΜΗΝΙΑ'] ||
+            a['Ημ/νία'] ||
+            a['ΗΜ/ΝΙΑ'] ||
+            getColByKeywords(a, ['ημερομην', 'ημ/νια'])
+        );
+
         if (t.assignments.length > 0) {
             t.assignments.forEach(a => {
                 const secId = cleanKey(a['Αρ. Τμήματος']);
@@ -3336,7 +3602,7 @@ function buildTeachersDirectory() {
                 const locEntry = locMap.get(locKey);
                 locEntry.assignCount += 1;
                 const assignType = cleanKey(a['Τύπος'] || a['ΤΥΠΟΣ']) || getColByKeywords(a, ['τυπο']);
-                if (assignType) locEntry.types.push(assignType);
+                if (assignType) locEntry.types.push({ type: assignType, date: getAssignDate(a) });
             });
         } else {
             const pde = t.pde || 'ΧΩΡΙΣ ΠΔΕ';
@@ -3348,8 +3614,11 @@ function buildTeachersDirectory() {
         const locations = Array.from(locMap.values());
         const locTokens = locations.map(l => `${l.pde} ${l.dde} ${l.epal}`).join(' ');
         const assignmentTypes = t.assignments
-            .map(a => cleanKey(a['Τύπος'] || a['ΤΥΠΟΣ']) || getColByKeywords(a, ['τυπο']))
-            .filter(Boolean);
+            .map(a => ({
+                type: cleanKey(a['Τύπος'] || a['ΤΥΠΟΣ']) || getColByKeywords(a, ['τυπο']),
+                date: getAssignDate(a)
+            }))
+            .filter(item => Boolean(item.type));
 
         return {
             ...t,
@@ -3455,43 +3724,59 @@ function compareGroupLabel(a, b, emptyLabel) {
 // Δημιουργία HTML στήλης «Τύπος Ανάθεσης» (1. ⚪ Αρχική, 2. 🟢 Τροποποίηση, 3. 🔴 Αποχώρηση)
 function renderTeacherTypesHtml(typesList) {
     if (!typesList || !typesList.length) return '—';
-    const uniqMap = new Map();
-    typesList.forEach(raw => {
-        const cleaned = cleanKey(raw);
-        if (!cleaned) return;
-        const norm = normalizeText(cleaned).replace(/ς/g, 'σ');
-        if (!uniqMap.has(norm)) uniqMap.set(norm, cleaned);
-    });
-    const uniq = Array.from(uniqMap.values());
-    if (!uniq.length) return '—';
 
     const getTypeMeta = (lbl) => {
         const fake = { 'Τύπος': lbl };
         if (isAssignmentDeparture(fake)) {
-            return { priority: 2, cls: 'badge badge-stop', text: '🔴 Αποχώρηση', title: lbl };
+            return { priority: 2, cls: 'badge badge-stop', text: '🔴 Αποχώρηση', title: lbl, showDate: true };
         }
         if (isAssignmentModification(fake)) {
-            return { priority: 1, cls: 'badge badge-ok', text: '🟢 Τροποποίηση', title: lbl };
+            return { priority: 1, cls: 'badge badge-ok', text: '🟢 Τροποποίηση', title: lbl, showDate: true };
         }
         if (isAssignmentInitial(fake)) {
-            return { priority: 0, cls: 'badge badge-neutral', text: '⚪ Αρχική', title: lbl };
+            return { priority: 0, cls: 'badge badge-neutral', text: '⚪ Αρχική', title: lbl, showDate: true };
         }
-        return { priority: 3, cls: 'badge badge-neutral', text: lbl, title: lbl };
+        return { priority: 3, cls: 'badge badge-neutral', text: lbl, title: lbl, showDate: true };
     };
 
-    const metas = uniq.map(getTypeMeta).sort((a, b) =>
+    const groupedMap = new Map();
+    typesList.forEach(entry => {
+        const rawType = typeof entry === 'string' ? entry : entry?.type;
+        const rawDate = typeof entry === 'string' ? '' : cleanKey(entry?.date);
+        const cleaned = cleanKey(rawType);
+        if (!cleaned) return;
+
+        const meta = getTypeMeta(cleaned);
+        if (!groupedMap.has(meta.text)) {
+            groupedMap.set(meta.text, { ...meta, dates: new Set() });
+        }
+        if (meta.showDate && rawDate) {
+            groupedMap.get(meta.text).dates.add(rawDate);
+        }
+    });
+
+    const metas = Array.from(groupedMap.values()).sort((a, b) =>
         a.priority - b.priority || a.text.localeCompare(b.text, 'el')
     );
+    if (!metas.length) return '—';
 
-    // Αφαίρεση πιθανών διπλότυπων μετά τη συντόμευση ετικέτας
-    const seen = new Set();
-    const items = metas
-        .filter(m => {
-            if (seen.has(m.text)) return false;
-            seen.add(m.text);
-            return true;
-        })
-        .map(m => `<span class="${m.cls}" title="${escapeHTML(m.title)}">${escapeHTML(m.text)}</span>`);
+    const items = metas.map(m => {
+        const sortedDates = m.showDate
+            ? Array.from(m.dates).sort((a, b) => {
+                const da = parseYearOrDate(a);
+                const db = parseYearOrDate(b);
+                if (da && db) return da - db;
+                return a.localeCompare(b, 'el');
+            })
+            : [];
+        const datesHtml = sortedDates
+            .map(d => `<span class="teacher-type-date">${escapeHTML(d)}</span>`)
+            .join('');
+        const badgeHtml = `<span class="${m.cls}" title="${escapeHTML(m.title)}">${escapeHTML(m.text)}</span>`;
+        return datesHtml
+            ? `<div class="teacher-type-entry">${badgeHtml}${datesHtml}</div>`
+            : badgeHtml;
+    });
 
     return `<div class="teacher-types-list">${items.join('')}</div>`;
 }
@@ -4221,10 +4506,11 @@ function renderStudentsDirectory() {
     });
 
     const formatStudentGroupBadge = (total, stopped, eneegyl) => {
-        const parts = [`Μαθητές: ${total}`];
+        const active = Math.max(0, total - stopped);
+        const parts = [`Μαθητές: ${total}/${active}`];
         if (stopped > 0 && statusFilter !== 'eneegyl' && statusFilter !== 'active') parts.push(`⛔ ${stopped}`);
         if (eneegyl > 0 && statusFilter !== 'stopped') parts.push(`🟢 ${eneegyl}`);
-        return `<span class="group-badge">${parts.join(' | ')}</span>`;
+        return `<span class="group-badge" title="Μαθητές: ${total} εγγεγραμμένοι / ${active} ενεργοί">${parts.join(' | ')}</span>`;
     };
 
     const buildStudentGroupRowContent = (leftHtml, total, stopped, eneegyl, { isEpal = false } = {}) => {
@@ -4417,6 +4703,818 @@ document.getElementById('studentsTabTable')?.addEventListener('click', (e) => {
 });
 
 document.getElementById('printStudentsBtn')?.addEventListener('click', () => window.print());
+
+// ============================================================
+// 11Β. ΚΑΡΤΕΛΑ ΕΡΓΟΔΟΤΩΝ (ΚΑΤΑΛΟΓΟΣ ΤΟΠΟΘΕΤΗΣΕΩΝ, ΦΙΛΤΡΑ & ΟΜΑΔΟΠΟΙΗΣΗ)
+// ============================================================
+
+// Εξαγωγή τιμής στήλης με ακριβή αντιστοίχιση ονόματος ή λέξεις-κλειδιά (με εξαιρέσεις)
+function getEmployerField(row, exactNames, includeKeywords = [], excludeKeywords = []) {
+    if (!row) return '';
+    const entries = Object.entries(row);
+    const normKey = (k) => normalizeText(k).replace(/ς/g, 'σ').replace(/[.\s_-]+/g, ' ').trim();
+    const compactKey = (k) => normKey(k).replace(/\s+/g, '');
+
+    const exactNorms = exactNames.map(normKey);
+    const exactCompacts = exactNames.map(compactKey);
+
+    for (let i = 0; i < exactNorms.length; i++) {
+        const targetNorm = exactNorms[i];
+        const targetCompact = exactCompacts[i];
+        for (const [k, v] of entries) {
+            if (normKey(k) === targetNorm || compactKey(k) === targetCompact) {
+                const val = cleanKey(v);
+                if (val) return val;
+            }
+        }
+    }
+
+    if (includeKeywords.length) {
+        const incNorms = includeKeywords.map(normKey);
+        const excNorms = excludeKeywords.map(normKey);
+        for (const [k, v] of entries) {
+            const nk = normKey(k);
+            const ck = compactKey(k);
+            const matchesInc = incNorms.some(kw => nk.includes(kw) || ck.includes(kw.replace(/\s+/g, '')));
+            const matchesExc = excNorms.some(kw => nk.includes(kw) || ck.includes(kw.replace(/\s+/g, '')));
+            if (matchesInc && !matchesExc) {
+                const val = cleanKey(v);
+                if (val) return val;
+            }
+        }
+    }
+    return '';
+}
+
+// Κατασκευή και ευρετηρίαση του καταλόγου τοποθετήσεων από το 5ο αρχείο (d5)
+function buildEmployersDirectory() {
+    const studentByAppIdMap = new Map();
+    const studentByNameMap = new Map();
+    (state.allStudentsList || []).forEach(s => {
+        const appId = cleanKey(s.raw?.['ΑΙΤΗΣΗ'] || s.raw?.['Α/Α ΑΙΤΗΣΗΣ']);
+        if (appId) studentByAppIdMap.set(appId, s);
+        const k1 = normalizeText(`${s.lastName} ${s.firstName}`);
+        const k2 = normalizeText(`${s.firstName} ${s.lastName}`);
+        if (k1) {
+            if (!studentByNameMap.has(k1)) studentByNameMap.set(k1, []);
+            studentByNameMap.get(k1).push(s);
+        }
+        if (k2 && k2 !== k1) {
+            if (!studentByNameMap.has(k2)) studentByNameMap.set(k2, []);
+            studentByNameMap.get(k2).push(s);
+        }
+    });
+
+    state.allEmployersList = (state.datasets.d5 || []).map(r => {
+        const rawPde = getEmployerField(r, ['ΠΔΕ', 'Π.Δ.Ε.', 'Περιφερειακή Διεύθυνση', 'Περιφερειακή Διεύθυνση Εκπαίδευσης'], ['πδε', 'περιφερειακ']);
+        const pde = normalizePdeName(rawPde);
+        const dde = getEmployerField(r, ['ΔΔΕ', 'Δ.Δ.Ε.', 'Διεύθυνση Δευτεροβάθμιας', 'Διεύθυνση Εκπαίδευσης'], ['δδε']);
+        const epal = getEmployerField(r, ['ΕΠΑΛ', 'Ε.Π.Α.Λ.', 'Σχολείο', 'Σχολική Μονάδα'], ['επαλ', 'σχολ']);
+        const eid = getEmployerField(r, ['Ειδικότητα', 'Ειδικότητα Μαθητείας'], ['ειδικοτ']);
+        const foreas = getEmployerField(
+            r,
+            ['Φορέας', 'Τύπος Φορέα', 'Κατηγορία Φορέα', 'Είδος Φορέα'],
+            ['φορεα'],
+            ['επωνυμ', 'αφμ', 'διευθυν', 'τηλεφ', 'email', 'mail', 'πολη', 'δημο', 'τκ', 'περιοχ']
+        );
+        const dth = getEmployerField(
+            r,
+            ['ΔΘ', 'Δ.Θ.', 'Διαθέσιμες Θέσεις', 'Δηλωθείσες Θέσεις', 'Διατιθέμενες Θέσεις', 'Θέσεις', 'Αριθμός Θέσεων', 'Α/Α ΔΘ', 'Κωδικός ΔΘ'],
+            ['δθ', 'διαθεσιμ', 'θεσει', 'θεσεων']
+        );
+        const eponimia = getEmployerField(
+            r,
+            ['ΕΠΩΝΥΜΙΑ ΦΟΡΕΑ ΤΟΠΟΘΕΤΗΣΗΣ', 'Επωνυμία Φορέα Τοποθέτησης', 'Επωνυμία Φορέα', 'Επωνυμία Εργοδότη', 'Επωνυμία Επιχείρησης', 'Επωνυμία'],
+            ['επωνυμια φορεα τοποθετηση', 'επωνυμ']
+        ) || getEmployerField(r, [], ['εργοδοτ'], ['αφμ', 'τηλεφ', 'email', 'mail', 'διευθυν']);
+
+        const studentLast = getEmployerField(
+            r,
+            ['ΕΠΩΝΥΜΟ ΜΑΘΗΤΕΥΟΜΕΝΟΥ', 'ΕΠΩΝΥΜΟ ΜΑΘΗΤΗ', 'ΕΠΩΝΥΜΟ', 'Επώνυμο Μαθητευόμενου', 'Επώνυμο Μαθητή', 'Επώνυμο'],
+            ['επωνυμο'],
+            ['επωνυμι', 'φορεα', 'εργοδοτ', 'υπευθυν', 'εκπαιδ', 'πατρ', 'μητρ']
+        );
+        const studentFirst = getEmployerField(
+            r,
+            ['ΟΝΟΜΑ ΜΑΘΗΤΕΥΟΜΕΝΟΥ', 'ΟΝΟΜΑ ΜΑΘΗΤΗ', 'ΟΝΟΜΑ', 'Όνομα Μαθητευόμενου', 'Όνομα Μαθητή', 'Όνομα'],
+            ['ονομα'],
+            ['ονοματεπ', 'επωνυμι', 'φορεα', 'εργοδοτ', 'υπευθυν', 'εκπαιδ', 'πατρ', 'μητρ']
+        );
+        const studentFullRaw = getEmployerField(
+            r,
+            ['ΟΝΟΜΑΤΕΠΩΝΥΜΟ ΜΑΘΗΤΕΥΟΜΕΝΟΥ', 'ΟΝΟΜΑΤΕΠΩΝΥΜΟ ΜΑΘΗΤΗ', 'ΟΝΟΜΑΤΕΠΩΝΥΜΟ', 'ΜΑΘΗΤΕΥΟΜΕΝΟΣ', 'ΜΑΘΗΤΗΣ', 'Ονοματεπώνυμο Μαθητευόμενου', 'Ονοματεπώνυμο Μαθητή', 'Ονοματεπώνυμο', 'Μαθητευόμενος', 'Μαθητής'],
+            ['ονοματεπ', 'μαθητευομεν', 'μαθητη'],
+            ['φορεα', 'εργοδοτ', 'υπευθυν', 'εκπαιδ', 'αριθμ', 'πληθ', 'θεσ', 'αμ', 'αφμ', 'ημερομην', 'ηλικι', 'φυλ', 'τηλεφ', 'κινητ', 'mail']
+        );
+        const studentName = (studentLast || studentFirst)
+            ? `${studentLast} ${studentFirst}`.trim()
+            : studentFullRaw;
+
+        const appId = getEmployerField(r, ['Α/Α ΑΙΤΗΣΗΣ', 'ΑΙΤΗΣΗ', 'Αρ. Αίτησης'], ['αιτηση']);
+        let matchedStudent = (appId && studentByAppIdMap.get(appId)) || null;
+        if (!matchedStudent && studentName) {
+            const normStu = normalizeText(studentName).replace(/\s+/g, ' ');
+            const candidates = studentByNameMap.get(normStu) || [];
+            if (candidates.length === 1) {
+                matchedStudent = candidates[0];
+            } else if (candidates.length > 1) {
+                matchedStudent = candidates.find(c => normalizeText(c.epal) === normalizeText(epal)) || candidates[0];
+            }
+        }
+        const matchedStudentDirIdx = matchedStudent ? matchedStudent.dirIdx : -1;
+        const isEneegyl = Boolean(matchedStudent?.isEneegyl || isStudentEneegyl(r));
+
+        const thesiType = dth === '0' ? 'free' : (dth === '1' ? 'reserved' : '');
+        const thesiLabel = thesiType === 'free' ? 'Ελεύθερη' : (thesiType === 'reserved' ? 'Δεσμευμένη' : dth);
+
+        return {
+            raw: r,
+            pde,
+            pdeShort: pde ? getPdeShortCode(pde) : '—',
+            dde,
+            epal,
+            eid,
+            foreas,
+            dth,
+            thesiType,
+            thesiLabel,
+            eponimia,
+            studentName,
+            matchedStudentDirIdx,
+            isEneegyl,
+            searchIndex: normalizeText(`${pde} ${dde} ${epal} ${eid} ${foreas} ${dth} ${thesiLabel} ${eponimia} ${studentName} ${isEneegyl ? 'ενεεγυλ' : ''}`)
+        };
+    }).filter(emp => emp.eponimia || emp.epal || emp.eid || emp.foreas || emp.dth || emp.studentName)
+      .sort((a, b) =>
+          a.pde.localeCompare(b.pde, 'el') ||
+          a.dde.localeCompare(b.dde, 'el') ||
+          a.epal.localeCompare(b.epal, 'el') ||
+          a.eid.localeCompare(b.eid, 'el') ||
+          a.eponimia.localeCompare(b.eponimia, 'el')
+      );
+
+    state.allEmployersList.forEach((emp, i) => { emp.dirIdx = i; });
+
+    populateEmployerFilterDropdowns();
+    renderEmployersDirectory();
+}
+
+// Συμπλήρωση & αλληλεξαρτώμενη ενημέρωση φίλτρων ΠΔΕ -> ΔΔΕ -> ΕΠΑΛ -> Ειδικότητα -> Φορέας (Εργοδότες)
+function populateEmployerFilterDropdowns() {
+    const pdeSel = document.getElementById('employerPdeFilter');
+    if (pdeSel) {
+        const pdes = Array.from(new Set(state.allEmployersList.map(e => e.pde).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'el'));
+        fillSelectOptions(pdeSel, pdes, '-- Όλες οι ΠΔΕ --', pdeSel.value);
+    }
+    updateEmployerDependentDropdowns();
+}
+
+function updateEmployerDependentDropdowns() {
+    const selectedPde = document.getElementById('employerPdeFilter')?.value || '';
+    const ddeSel = document.getElementById('employerDdeFilter');
+    const epalSel = document.getElementById('employerEpalFilter');
+    const eidSel = document.getElementById('employerEidFilter');
+    const foreasSel = document.getElementById('employerForeasFilter');
+
+    const byPde = selectedPde ? state.allEmployersList.filter(e => e.pde === selectedPde) : state.allEmployersList;
+    if (ddeSel) {
+        const ddes = Array.from(new Set(byPde.map(e => e.dde).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'el'));
+        fillSelectOptions(ddeSel, ddes, '-- Όλες οι ΔΔΕ --', ddeSel.value);
+    }
+
+    const activeDde = ddeSel?.value || '';
+    const byDde = activeDde ? byPde.filter(e => e.dde === activeDde) : byPde;
+    if (epalSel) {
+        const epals = Array.from(new Set(byDde.map(e => e.epal).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'el'));
+        fillSelectOptions(epalSel, epals, '-- Όλα τα ΕΠΑΛ --', epalSel.value);
+    }
+
+    const activeEpal = epalSel?.value || '';
+    const byEpal = activeEpal ? byDde.filter(e => e.epal === activeEpal) : byDde;
+    if (eidSel) {
+        const eids = Array.from(new Set(byEpal.map(e => e.eid).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'el'));
+        fillSelectOptions(eidSel, eids, '-- Όλες οι Ειδικότητες --', eidSel.value);
+    }
+
+    const activeEid = eidSel?.value || '';
+    const byEid = activeEid ? byEpal.filter(e => e.eid === activeEid) : byEpal;
+    if (foreasSel) {
+        const prevVal = foreasSel.value;
+        const foreis = Array.from(new Set(byEid.map(e => e.foreas).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'el'));
+        foreasSel.innerHTML = `
+            <option value="">-- Όλες οι Τοποθετήσεις --</option>
+            <optgroup label="Θέση">
+                <option value="thesi_free">🟢 Ελεύθερη</option>
+                <option value="thesi_reserved">🟣 Δεσμευμένη</option>
+            </optgroup>
+            ${foreis.length ? `<optgroup label="Φορέας">${foreis.map(f => `<option value="foreas:${escapeHTML(f)}">${escapeHTML(f)}</option>`).join('')}</optgroup>` : ''}
+        `;
+        if (prevVal && Array.from(foreasSel.options).some(o => o.value === prevVal)) {
+            foreasSel.value = prevVal;
+        }
+    }
+}
+
+// Επιστροφή φιλτραρισμένων τοποθετήσεων
+function getFilteredEmployers() {
+    const pdeVal = document.getElementById('employerPdeFilter')?.value || '';
+    const ddeVal = document.getElementById('employerDdeFilter')?.value || '';
+    const epalVal = document.getElementById('employerEpalFilter')?.value || '';
+    const eidVal = document.getElementById('employerEidFilter')?.value || '';
+    const filterVal = document.getElementById('employerForeasFilter')?.value || '';
+    const searchVal = normalizeText(document.getElementById('employerSearchInput')?.value || '');
+
+    return state.allEmployersList.filter(emp => {
+        if (pdeVal && emp.pde !== pdeVal) return false;
+        if (ddeVal && emp.dde !== ddeVal) return false;
+        if (epalVal && emp.epal !== epalVal) return false;
+        if (eidVal && emp.eid !== eidVal) return false;
+        if (filterVal === 'thesi_free' && emp.thesiType !== 'free') return false;
+        if (filterVal === 'thesi_reserved' && emp.thesiType !== 'reserved') return false;
+        if (filterVal.startsWith('foreas:') && emp.foreas !== filterVal.slice(7)) return false;
+        if (searchVal && !emp.searchIndex.includes(searchVal)) return false;
+        return true;
+    });
+}
+
+// Μορφοποίηση badge Φορέα
+function renderEmployerForeasBadge(foreas) {
+    if (!foreas) return '—';
+    const norm = normalizeText(foreas);
+    let cls = 'badge badge-neutral';
+    if (norm.includes('δημοσ') || norm.includes('νπδδ') || norm.includes('οτα')) {
+        cls = 'badge badge-foreas-public';
+    } else if (norm.includes('ιδιωτ') || norm.includes('νπιδ')) {
+        cls = 'badge badge-foreas-private';
+    }
+    return `<span class="${cls}">${escapeHTML(foreas)}</span>`;
+}
+
+// Μορφοποίηση badge Θέσης (0 -> Ελεύθερη, 1 -> Δεσμευμένη)
+function renderEmployerThesiBadge(emp) {
+    if (!emp || !emp.thesiLabel) return '—';
+    if (emp.thesiType === 'free') {
+        return `<span class="badge badge-thesi-free" title="Ελεύθερη Θέση (ΔΘ = 0)">Ελεύθερη</span>`;
+    }
+    if (emp.thesiType === 'reserved') {
+        return `<span class="badge badge-thesi-reserved" title="Δεσμευμένη Θέση (ΔΘ = 1)">Δεσμευμένη</span>`;
+    }
+    return `<span class="badge badge-dth">${escapeHTML(emp.thesiLabel)}</span>`;
+}
+
+// Δημιουργία HTML μίας γραμμής τοποθέτησης
+function renderEmployerRowHtml(emp, idx, { grouped, groupByForeas = false, extraClasses = [] }) {
+    const foreasHtml = renderEmployerForeasBadge(emp.foreas);
+    const thesiHtml = renderEmployerThesiBadge(emp);
+    const eponimiaHtml = emp.eponimia
+        ? `<button type="button" class="student-link" data-employer-idx="${emp.dirIdx}" title="Κλικ για προβολή όλων των στοιχείων της εγγραφής">${escapeHTML(emp.eponimia)}</button>`
+        : '—';
+    const eneegylTag = emp.isEneegyl
+        ? `<span class="badge badge-eneegyl" title="Μαθητευόμενος ΕΝΕΕΓΥΛ">ΕΝΕΕΓΥΛ</span>`
+        : '';
+    const studentNameHtml = emp.studentName
+        ? (emp.matchedStudentDirIdx >= 0
+            ? `<button type="button" class="student-link" data-employer-student-idx="${emp.matchedStudentDirIdx}" title="Κλικ για προβολή καρτέλας μαθητευόμενου">${escapeHTML(emp.studentName)}</button>`
+            : `<span>${escapeHTML(emp.studentName)}</span>`)
+        : '—';
+    const studentHtml = emp.studentName
+        ? `<div class="employer-student-cell">${studentNameHtml}${eneegylTag}</div>`
+        : '—';
+
+    if (!grouped) {
+        if (groupByForeas) {
+            return `
+                <tr${extraClasses.length ? ` class="${extraClasses.join(' ')}"` : ''}>
+                    <td class="col-center">${idx + 1}</td>
+                    <td class="col-center"><span class="badge" style="background:#e0f2fe; color:#0369a1;" title="${escapeHTML(emp.pde)}">${escapeHTML(emp.pdeShort)}</span></td>
+                    <td>${escapeHTML(emp.dde) || '—'}</td>
+                    <td><strong>${escapeHTML(emp.epal) || '—'}</strong></td>
+                    <td>${foreasHtml}</td>
+                    <td>${escapeHTML(emp.eid) || '—'}</td>
+                    <td class="col-center">${thesiHtml}</td>
+                    <td>${studentHtml}</td>
+                </tr>
+            `;
+        }
+        return `
+            <tr${extraClasses.length ? ` class="${extraClasses.join(' ')}"` : ''}>
+                <td class="col-center">${idx + 1}</td>
+                <td class="col-center"><span class="badge" style="background:#e0f2fe; color:#0369a1;" title="${escapeHTML(emp.pde)}">${escapeHTML(emp.pdeShort)}</span></td>
+                <td>${escapeHTML(emp.dde) || '—'}</td>
+                <td><strong>${escapeHTML(emp.epal) || '—'}</strong></td>
+                <td>${eponimiaHtml}</td>
+                <td>${foreasHtml}</td>
+                <td>${escapeHTML(emp.eid) || '—'}</td>
+                <td class="col-center">${thesiHtml}</td>
+                <td>${studentHtml}</td>
+            </tr>
+        `;
+    }
+
+    if (groupByForeas) {
+        return `
+            <tr${extraClasses.length ? ` class="${extraClasses.join(' ')}"` : ''}>
+                <td class="col-center">${idx + 1}</td>
+                <td>${foreasHtml}</td>
+                <td>${escapeHTML(emp.eid) || '—'}</td>
+                <td class="col-center">${thesiHtml}</td>
+                <td>${studentHtml}</td>
+            </tr>
+        `;
+    }
+
+    return `
+        <tr${extraClasses.length ? ` class="${extraClasses.join(' ')}"` : ''}>
+            <td class="col-center">${idx + 1}</td>
+            <td>${eponimiaHtml}</td>
+            <td>${foreasHtml}</td>
+            <td>${escapeHTML(emp.eid) || '—'}</td>
+            <td class="col-center">${thesiHtml}</td>
+            <td>${studentHtml}</td>
+        </tr>
+    `;
+}
+
+// Άνοιγμα αναλυτικής καρτέλας τοποθέτησης
+function openEmployerRecordModal(emp) {
+    if (!emp) return;
+    const title = `🏢 Καρτέλα Τοποθέτησης — ${emp.eponimia || emp.epal || 'Τοποθέτηση'}`;
+    const bodyHtml = `
+        <div class="student-card-header">
+            <div>
+                <strong style="font-size:1.05rem; color:var(--primary-dark);">🏢 ${escapeHTML(emp.eponimia || '—')}</strong>
+                ${emp.studentName ? `<div style="font-size:0.86rem; color:var(--text); margin-top:2px;">🎓 ${escapeHTML(emp.studentName)}</div>` : ''}
+                ${emp.epal ? `<div style="font-size:0.84rem; color:var(--muted); margin-top:2px;">🏫 ${escapeHTML(emp.epal)}${emp.eid ? ' — ' + escapeHTML(emp.eid) : ''}</div>` : ''}
+            </div>
+            <div class="status-badges-wrap">
+                ${emp.foreas ? renderEmployerForeasBadge(emp.foreas) : ''}
+                ${emp.thesiLabel ? renderEmployerThesiBadge(emp) : ''}
+                ${emp.isEneegyl ? '<span class="badge badge-eneegyl" title="Μαθητευόμενος ΕΝΕΕΓΥΛ">ΕΝΕΕΓΥΛ</span>' : ''}
+            </div>
+        </div>
+        <div class="details-grid">
+            ${buildRecordDetailsGridHtml(emp.raw || {})}
+        </div>
+    `;
+    openModal(title, bodyHtml);
+}
+
+// Κύρια απόδοση του πίνακα Εργοδοτών (ομαδοποιημένη ΠΔΕ -> ΔΔΕ -> ΕΠΑΛ ή επίπεδη προβολή)
+function renderEmployersDirectory() {
+    _syncLayoutState();
+    const wrap = document.getElementById('employersTabTable');
+    const titleEl = document.getElementById('employersListTitle');
+    if (!wrap) return;
+
+    const grouped = state.employersGrouped;
+    const groupByForeas = state.employersGroupByForeas;
+    const hasAnyGrouping = grouped || groupByForeas;
+    document.getElementById('employersGroupedBtn')?.classList.toggle('active', grouped);
+    document.getElementById('employersGroupByForeasBtn')?.classList.toggle('active', groupByForeas);
+    document.getElementById('employersUngroupedBtn')?.classList.toggle('active', !grouped);
+    const expandBtn = document.getElementById('expandAllEmployersBtn');
+    const collapseBtn = document.getElementById('collapseAllEmployersBtn');
+    if (expandBtn) expandBtn.style.display = hasAnyGrouping ? '' : 'none';
+    if (collapseBtn) collapseBtn.style.display = hasAnyGrouping ? '' : 'none';
+
+    const filtered = getFilteredEmployers();
+    if (titleEl) titleEl.textContent = `🏢 Κατάσταση Τοποθετήσεων (${filtered.length})`;
+
+    if (filtered.length === 0) {
+        wrap.innerHTML = '<div class="empty-msg">Δεν βρέθηκαν τοποθετήσεις με αυτά τα κριτήρια (ή δεν έχει φορτωθεί το 5ο αρχείο Τοποθετήσεις).</div>';
+        return;
+    }
+
+    const formatEmployerGroupBadge = (items) => {
+        const uniqueEmployers = new Set(items.map(x => normalizeText(x.eponimia)).filter(Boolean)).size;
+        const freeCount = items.filter(x => x.thesiType === 'free').length;
+        const reservedCount = items.filter(x => x.thesiType === 'reserved').length;
+        const parts = [`Τοποθετήσεις: ${items.length}`];
+        if (uniqueEmployers > 0 && uniqueEmployers !== items.length) {
+            parts.push(`Φορείς: ${uniqueEmployers}`);
+        }
+        if (freeCount > 0 || reservedCount > 0) {
+            parts.push(`Ελεύθερες: ${freeCount}`);
+            parts.push(`Δεσμευμένες: ${reservedCount}`);
+        }
+        return `<span class="group-badge">${parts.join(' | ')}</span>`;
+    };
+
+    if (!grouped) {
+        if (groupByForeas) {
+            const foreasMap = new Map();
+            filtered.forEach(emp => {
+                const fName = emp.eponimia || 'ΧΩΡΙΣ ΕΠΩΝΥΜΙΑ ΦΟΡΕΑ';
+                if (!foreasMap.has(fName)) foreasMap.set(fName, []);
+                foreasMap.get(fName).push(emp);
+            });
+            const sortedForeis = Array.from(foreasMap.keys()).sort((a, b) => compareGroupLabel(a, b, 'ΧΩΡΙΣ ΕΠΩΝΥΜΙΑ ΦΟΡΕΑ'));
+            let foreasIdx = 0;
+            let bodyRows = '';
+
+            sortedForeis.forEach(foreasName => {
+                const foreasItems = foreasMap.get(foreasName);
+                foreasIdx++;
+                const foreasKey = `foreas-${foreasIdx}`;
+                const firstEmp = foreasItems[0];
+
+                bodyRows += `
+                    <tr class="group-foreas group-foreas-root" data-foreas="${foreasKey}" data-collapsed="false">
+                        <td colspan="8">
+                            <div class="foreas-group-header">
+                                <span class="foreas-group-left">
+                                    <span class="toggle-arrow">▼</span> 🏢 ${escapeHTML(foreasName)}
+                                    ${firstEmp?.foreas ? renderEmployerForeasBadge(firstEmp.foreas) : ''}
+                                    <button type="button" class="foreas-info-btn" data-employer-idx="${firstEmp.dirIdx}" title="Προβολή στοιχείων φορέα">ℹ️ Στοιχεία</button>
+                                </span>
+                                ${formatEmployerGroupBadge(foreasItems)}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+
+                foreasItems.forEach((emp, idx) => {
+                    bodyRows += renderEmployerRowHtml(emp, idx, {
+                        grouped: false,
+                        groupByForeas: true,
+                        extraClasses: ['tmima-row', `child-of-${foreasKey}`]
+                    });
+                });
+            });
+
+            wrap.innerHTML = `
+                <table class="employers-dir-table">
+                    <colgroup>
+                        <col style="width:4%">
+                        <col style="width:5%">
+                        <col style="width:11%">
+                        <col style="width:15%">
+                        <col style="width:12%">
+                        <col style="width:22%">
+                        <col style="width:10%">
+                        <col style="width:21%">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="col-center">Α/Α</th>
+                            <th class="col-center">ΠΔΕ</th>
+                            <th>ΔΔΕ</th>
+                            <th>ΕΠΑΛ</th>
+                            <th>Φορέας</th>
+                            <th>Ειδικότητα</th>
+                            <th class="col-center">Θέση</th>
+                            <th>Μαθητευόμενος</th>
+                        </tr>
+                    </thead>
+                    <tbody>${bodyRows}</tbody>
+                </table>
+            `;
+            return;
+        }
+
+        wrap.innerHTML = `
+            <table class="employers-dir-table">
+                <colgroup>
+                    <col style="width:3.5%">
+                    <col style="width:4.5%">
+                    <col style="width:9%">
+                    <col style="width:12%">
+                    <col style="width:19.5%">
+                    <col style="width:10.5%">
+                    <col style="width:16%">
+                    <col style="width:9%">
+                    <col style="width:16%">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th class="col-center">Α/Α</th>
+                        <th class="col-center">ΠΔΕ</th>
+                        <th>ΔΔΕ</th>
+                        <th>ΕΠΑΛ</th>
+                        <th>Επωνυμία Φορέα</th>
+                        <th>Φορέας</th>
+                        <th>Ειδικότητα</th>
+                        <th class="col-center">Θέση</th>
+                        <th>Μαθητευόμενος</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${filtered.map((emp, idx) => renderEmployerRowHtml(emp, idx, { grouped: false })).join('')}
+                </tbody>
+            </table>
+        `;
+        return;
+    }
+
+    const pdeGroups = new Map();
+    filtered.forEach(emp => {
+        const pdeName = emp.pde || 'ΧΩΡΙΣ ΠΔΕ';
+        const ddeName = emp.dde || 'ΧΩΡΙΣ ΔΔΕ';
+        const epalName = emp.epal || 'ΧΩΡΙΣ ΕΠΑΛ';
+        if (!pdeGroups.has(pdeName)) pdeGroups.set(pdeName, new Map());
+        const ddeMap = pdeGroups.get(pdeName);
+        if (!ddeMap.has(ddeName)) ddeMap.set(ddeName, new Map());
+        const epalMap = ddeMap.get(ddeName);
+        if (!epalMap.has(epalName)) epalMap.set(epalName, []);
+        epalMap.get(epalName).push(emp);
+    });
+
+    const sortedPdes = Array.from(pdeGroups.keys()).sort((a, b) => compareGroupLabel(a, b, 'ΧΩΡΙΣ ΠΔΕ'));
+
+    const colSpan = groupByForeas ? 5 : 6;
+    const colgroupHtml = groupByForeas
+        ? `
+            <colgroup>
+                <col style="width:5%">
+                <col style="width:15%">
+                <col style="width:34%">
+                <col style="width:12%">
+                <col style="width:34%">
+            </colgroup>
+        `
+        : `
+            <colgroup>
+                <col style="width:4%">
+                <col style="width:27%">
+                <col style="width:13%">
+                <col style="width:23%">
+                <col style="width:10%">
+                <col style="width:23%">
+            </colgroup>
+        `;
+    const theadHtml = groupByForeas
+        ? `
+            <tr>
+                <th class="col-center">Α/Α</th>
+                <th>Φορέας</th>
+                <th>Ειδικότητα</th>
+                <th class="col-center">Θέση</th>
+                <th>Μαθητευόμενος</th>
+            </tr>
+        `
+        : `
+            <tr>
+                <th class="col-center">Α/Α</th>
+                <th>Επωνυμία Φορέα</th>
+                <th>Φορέας</th>
+                <th>Ειδικότητα</th>
+                <th class="col-center">Θέση</th>
+                <th>Μαθητευόμενος</th>
+            </tr>
+        `;
+
+    let html = `
+        <table class="employers-dir-table">
+            ${colgroupHtml}
+            <thead>
+                ${theadHtml}
+            </thead>
+            <tbody>
+    `;
+
+    let pdeIdx = 0, ddeIdx = 0, epalIdx = 0, foreasIdx = 0;
+
+    sortedPdes.forEach(pdeName => {
+        const ddeMap = pdeGroups.get(pdeName);
+        pdeIdx++;
+        const pdeKey = `pde-${pdeIdx}`;
+
+        const pdeItems = [];
+        ddeMap.forEach(epalMap => {
+            epalMap.forEach(items => pdeItems.push(...items));
+        });
+
+        html += `
+            <tr class="group-pde" data-pde="${pdeKey}" data-collapsed="false">
+                <td colspan="${colSpan}">
+                    <span class="toggle-arrow">▼</span> 🗺️ ${escapeHTML(pdeName)}
+                    ${formatEmployerGroupBadge(pdeItems)}
+                </td>
+            </tr>
+        `;
+
+        const sortedDdes = Array.from(ddeMap.keys()).sort((a, b) => compareGroupLabel(a, b, 'ΧΩΡΙΣ ΔΔΕ'));
+        sortedDdes.forEach(ddeName => {
+            const epalMap = ddeMap.get(ddeName);
+            ddeIdx++;
+            const ddeKey = `dde-${ddeIdx}`;
+
+            const ddeItems = [];
+            epalMap.forEach(items => ddeItems.push(...items));
+
+            html += `
+                <tr class="group-dde child-of-${pdeKey}" data-dde="${ddeKey}" data-collapsed="false">
+                    <td colspan="${colSpan}">
+                        <span class="toggle-arrow">▼</span> 🏛️ ${escapeHTML(ddeName)}
+                        ${formatEmployerGroupBadge(ddeItems)}
+                    </td>
+                </tr>
+            `;
+
+            const sortedEpals = Array.from(epalMap.keys()).sort((a, b) => compareGroupLabel(a, b, 'ΧΩΡΙΣ ΕΠΑΛ'));
+            sortedEpals.forEach(epalName => {
+                const items = epalMap.get(epalName);
+                epalIdx++;
+                const epalKey = `epal-${epalIdx}`;
+
+                html += `
+                    <tr class="group-epal child-of-${pdeKey} child-of-${ddeKey}" data-epal="${epalKey}" data-collapsed="false">
+                        <td colspan="${colSpan}">
+                            <div class="epal-group-header">
+                                ${buildEpalMainHtml(ddeName, epalName)}
+                                ${formatEmployerGroupBadge(items)}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+
+                if (groupByForeas) {
+                    const foreasMap = new Map();
+                    items.forEach(emp => {
+                        const fName = emp.eponimia || 'ΧΩΡΙΣ ΕΠΩΝΥΜΙΑ ΦΟΡΕΑ';
+                        if (!foreasMap.has(fName)) foreasMap.set(fName, []);
+                        foreasMap.get(fName).push(emp);
+                    });
+
+                    const sortedForeis = Array.from(foreasMap.keys()).sort((a, b) => compareGroupLabel(a, b, 'ΧΩΡΙΣ ΕΠΩΝΥΜΙΑ ΦΟΡΕΑ'));
+                    sortedForeis.forEach(foreasName => {
+                        const foreasItems = foreasMap.get(foreasName);
+                        foreasIdx++;
+                        const foreasKey = `foreas-${foreasIdx}`;
+                        const firstEmp = foreasItems[0];
+
+                        html += `
+                            <tr class="group-foreas child-of-${pdeKey} child-of-${ddeKey} child-of-${epalKey}" data-foreas="${foreasKey}" data-collapsed="false">
+                                <td colspan="${colSpan}">
+                                    <div class="foreas-group-header">
+                                        <span class="foreas-group-left">
+                                            <span class="toggle-arrow">▼</span> 🏢 ${escapeHTML(foreasName)}
+                                            ${firstEmp?.foreas ? renderEmployerForeasBadge(firstEmp.foreas) : ''}
+                                            <button type="button" class="foreas-info-btn" data-employer-idx="${firstEmp.dirIdx}" title="Προβολή στοιχείων φορέα">ℹ️ Στοιχεία</button>
+                                        </span>
+                                        ${formatEmployerGroupBadge(foreasItems)}
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+
+                        foreasItems.forEach((emp, idx) => {
+                            html += renderEmployerRowHtml(emp, idx, {
+                                grouped: true,
+                                groupByForeas: true,
+                                extraClasses: ['tmima-row', `child-of-${pdeKey}`, `child-of-${ddeKey}`, `child-of-${epalKey}`, `child-of-${foreasKey}`]
+                            });
+                        });
+                    });
+                } else {
+                    items.forEach((emp, idx) => {
+                        html += renderEmployerRowHtml(emp, idx, {
+                            grouped: true,
+                            extraClasses: ['tmima-row', `child-of-${pdeKey}`, `child-of-${ddeKey}`, `child-of-${epalKey}`]
+                        });
+                    });
+                }
+            });
+        });
+    });
+
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+}
+
+// Event Listeners Καρτέλας Εργοδοτών
+['employerPdeFilter', 'employerDdeFilter', 'employerEpalFilter', 'employerEidFilter'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', () => {
+        updateEmployerDependentDropdowns();
+        renderEmployersDirectory();
+    });
+});
+document.getElementById('employerForeasFilter')?.addEventListener('change', renderEmployersDirectory);
+document.getElementById('employerSearchInput')?.addEventListener('input', debounce(renderEmployersDirectory, 150));
+
+document.getElementById('resetEmployerFiltersBtn')?.addEventListener('click', () => {
+    ['employerPdeFilter', 'employerDdeFilter', 'employerEpalFilter', 'employerEidFilter', 'employerForeasFilter', 'employerSearchInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    updateEmployerDependentDropdowns();
+    renderEmployersDirectory();
+});
+
+document.getElementById('employersGroupedBtn')?.addEventListener('click', () => {
+    if (state.employersGrouped) return;
+    state.employersGrouped = true;
+    renderEmployersDirectory();
+});
+
+document.getElementById('employersGroupByForeasBtn')?.addEventListener('click', () => {
+    state.employersGroupByForeas = !state.employersGroupByForeas;
+    renderEmployersDirectory();
+});
+
+document.getElementById('employersUngroupedBtn')?.addEventListener('click', () => {
+    if (!state.employersGrouped) return;
+    state.employersGrouped = false;
+    renderEmployersDirectory();
+});
+
+document.getElementById('expandAllEmployersBtn')?.addEventListener('click', () => toggleAllGroups(false, '#employersTabTable'));
+document.getElementById('collapseAllEmployersBtn')?.addEventListener('click', () => toggleAllGroups(true, '#employersTabTable'));
+
+document.getElementById('employersTabTable')?.addEventListener('click', (e) => {
+    const stuBtn = e.target.closest('.student-link[data-employer-student-idx]');
+    if (stuBtn) {
+        const s = state.allStudentsList[Number(stuBtn.getAttribute('data-employer-student-idx'))];
+        if (!s) return;
+        if (s.tmimaId && s.sectionIdx >= 0) {
+            showStudentDetails(s.tmimaId, s.sectionIdx);
+        } else {
+            openStudentRecordModal(s.raw, s.tmimaId);
+        }
+        return;
+    }
+
+    const empBtn = e.target.closest('[data-employer-idx]');
+    if (empBtn) {
+        const emp = state.allEmployersList[Number(empBtn.getAttribute('data-employer-idx'))];
+        if (emp) openEmployerRecordModal(emp);
+        return;
+    }
+    handleGroupRowClick(e);
+});
+
+document.getElementById('printEmployersBtn')?.addEventListener('click', () => window.print());
+
+// ============================================================
+// 11Γ. ΚΑΡΤΕΛΑ ΧΡΗΣΙΜΩΝ ΕΓΓΡΑΦΩΝ (ΠΡΟΒΟΛΗ PDF)
+// ============================================================
+let selectedUsefulDocId = '';
+
+function renderUsefulDocsList() {
+    const listEl = document.getElementById('docsList');
+    const titleEl = document.getElementById('docsListTitle');
+    if (!listEl) return;
+
+    const q = normalizeText(document.getElementById('docsSearchInput')?.value || '');
+    const filteredDocs = USEFUL_DOCS.filter(d => {
+        if (!q) return true;
+        return normalizeText(`${d.title} ${d.category || ''} ${d.file}`).includes(q);
+    });
+
+    if (titleEl) titleEl.textContent = `📚 Χρήσιμα Έγγραφα (${USEFUL_DOCS.length})`;
+
+    if (!filteredDocs.length) {
+        listEl.innerHTML = '<div class="empty-msg" style="padding:14px; font-size:0.85rem;">Δεν βρέθηκαν έγγραφα.</div>';
+        return;
+    }
+
+    listEl.innerHTML = filteredDocs.map(doc => `
+        <button type="button" class="doc-link-btn ${doc.id === selectedUsefulDocId ? 'active' : ''}" data-doc-id="${escapeHTML(doc.id)}">
+            <span class="doc-link-icon">📄</span>
+            <span class="doc-link-meta">
+                <span class="doc-link-title">${escapeHTML(doc.title)}</span>
+                ${doc.category ? `<span class="doc-link-cat">${escapeHTML(doc.category)}</span>` : ''}
+            </span>
+        </button>
+    `).join('');
+}
+
+function openUsefulDoc(docId) {
+    const doc = USEFUL_DOCS.find(d => d.id === docId);
+    if (!doc) return;
+    selectedUsefulDocId = doc.id;
+    renderUsefulDocsList();
+
+    const safeUrl = /%[0-9A-Fa-f]{2}/.test(doc.file) ? doc.file : encodeURI(doc.file);
+    const toolbar = document.getElementById('docViewerToolbar');
+    const titleEl = document.getElementById('docViewerTitle');
+    const openBtn = document.getElementById('docOpenNewTabBtn');
+    const dlBtn = document.getElementById('docDownloadBtn');
+    const placeholder = document.getElementById('docViewerPlaceholder');
+    const frame = document.getElementById('docPdfFrame');
+
+    if (titleEl) titleEl.textContent = doc.title;
+    if (openBtn) openBtn.href = safeUrl;
+    if (dlBtn) {
+        dlBtn.href = safeUrl;
+        dlBtn.setAttribute('download', doc.file.split('/').pop() || `${doc.title}.pdf`);
+    }
+    if (toolbar) toolbar.style.display = 'flex';
+    if (placeholder) placeholder.style.display = 'none';
+    if (frame) {
+        frame.style.display = 'block';
+        frame.src = safeUrl;
+    }
+}
+
+document.getElementById('docsList')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.doc-link-btn[data-doc-id]');
+    if (!btn) return;
+    openUsefulDoc(btn.getAttribute('data-doc-id'));
+});
+
+document.getElementById('docsSearchInput')?.addEventListener('input', debounce(renderUsefulDocsList, 120));
+renderUsefulDocsList();
 
 // ============================================================
 // 12. ΕΝΑΛΛΑΓΗ ΚΑΡΤΕΛΩΝ ΠΛΟΗΓΗΣΗΣ (TABS)
