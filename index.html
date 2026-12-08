@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="el">
 <head>
     <!-- ============================================================
@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ενιαία Φόρμα Προβολής Τμημάτων Μαθητείας</title>
-    <link rel="stylesheet" href="style.css?v=64">
+    <link rel="stylesheet" href="style.css?v=104">
 </head>
 <body>
 
@@ -23,7 +23,7 @@
             </div>
             <!-- Κουμπί στοιχείων δημιουργού & τρέχουσα ημερομηνία/ώρα -->
             <div class="header-author-meta">
-                <button type="button" id="authorBadgeBtn" class="author-badge" title="Κλικ για στοιχεία επικοινωνίας">© 2026 Ραβασόπουλος Γιώργος - Πάτρα</button>
+                <button type="button" id="authorBadgeBtn" class="author-badge" title="Κλικ για στοιχεία επικοινωνίας"><span>© 2026 Ραβασόπουλος Γιώργος - Πάτρα (v12)</span><span class="author-badge-version">Έκδοση 6.2</span></button>
             </div>
         </div>
     </div>
@@ -54,20 +54,80 @@
                 <button type="button" id="resetFiltersBtn" class="btn btn-secondary">✖ Καθαρισμός</button>
             </div>
             <div class="filter-item">
-                <label for="pdeFilter">ΠΔΕ:</label>
-                <select id="pdeFilter"><option value="">-- Όλες οι ΠΔΕ --</option></select>
+                <label for="pdeFilterBtn">ΠΔΕ:</label>
+                <div id="pdeFilter" class="multi-select-dropdown">
+                    <button type="button" id="pdeFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="pdeFilterText" class="multi-select-text">-- Όλες οι ΠΔΕ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="pdeFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="pdeFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΠΔΕ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="pdeSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="pdeClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="pdeFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="ddeFilter">ΔΔΕ:</label>
-                <select id="ddeFilter"><option value="">-- Όλες οι ΔΔΕ --</option></select>
+                <label for="ddeFilterBtn">ΔΔΕ:</label>
+                <div id="ddeFilter" class="multi-select-dropdown">
+                    <button type="button" id="ddeFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="ddeFilterText" class="multi-select-text">-- Όλες οι ΔΔΕ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="ddeFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="ddeFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΔΔΕ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="ddeSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="ddeClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="ddeFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="epalFilter">ΕΠΑΛ:</label>
-                <select id="epalFilter"><option value="">-- Όλα τα ΕΠΑΛ --</option></select>
+                <label for="epalFilterBtn">ΕΠΑΛ:</label>
+                <div id="epalFilter" class="multi-select-dropdown">
+                    <button type="button" id="epalFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="epalFilterText" class="multi-select-text">-- Όλα τα ΕΠΑΛ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="epalFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="epalFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΕΠΑΛ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="epalSelectAllBtn" class="multi-select-action-btn">☑ Όλα</button>
+                            <button type="button" id="epalClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="epalFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="eidFilter">Ειδικότητα:</label>
-                <select id="eidFilter"><option value="">-- Όλες οι Ειδικότητες --</option></select>
+                <label for="eidFilterBtn">Ειδικότητα:</label>
+                <div id="eidFilter" class="multi-select-dropdown">
+                    <button type="button" id="eidFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="eidFilterText" class="multi-select-text">-- Όλες οι Ειδικότητες --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="eidFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="eidFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ειδικότητας..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="eidSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="eidClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="eidFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
                 <label for="statusFilter">Φίλτρα:</label>
@@ -133,20 +193,80 @@
                 <button type="button" id="resetTeacherFiltersBtn" class="btn btn-secondary">✖ Καθαρισμός</button>
             </div>
             <div class="filter-item">
-                <label for="teacherPdeFilter">ΠΔΕ:</label>
-                <select id="teacherPdeFilter"><option value="">-- Όλες οι ΠΔΕ --</option></select>
+                <label for="teacherPdeFilterBtn">ΠΔΕ:</label>
+                <div id="teacherPdeFilter" class="multi-select-dropdown">
+                    <button type="button" id="teacherPdeFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="teacherPdeFilterText" class="multi-select-text">-- Όλες οι ΠΔΕ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="teacherPdeFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="teacherPdeFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΠΔΕ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="teacherPdeSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="teacherPdeClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="teacherPdeFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="teacherDdeFilter">ΔΔΕ:</label>
-                <select id="teacherDdeFilter"><option value="">-- Όλες οι ΔΔΕ --</option></select>
+                <label for="teacherDdeFilterBtn">ΔΔΕ:</label>
+                <div id="teacherDdeFilter" class="multi-select-dropdown">
+                    <button type="button" id="teacherDdeFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="teacherDdeFilterText" class="multi-select-text">-- Όλες οι ΔΔΕ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="teacherDdeFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="teacherDdeFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΔΔΕ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="teacherDdeSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="teacherDdeClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="teacherDdeFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="teacherEpalFilter">ΕΠΑΛ:</label>
-                <select id="teacherEpalFilter"><option value="">-- Όλα τα ΕΠΑΛ --</option></select>
+                <label for="teacherEpalFilterBtn">ΕΠΑΛ:</label>
+                <div id="teacherEpalFilter" class="multi-select-dropdown">
+                    <button type="button" id="teacherEpalFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="teacherEpalFilterText" class="multi-select-text">-- Όλα τα ΕΠΑΛ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="teacherEpalFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="teacherEpalFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΕΠΑΛ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="teacherEpalSelectAllBtn" class="multi-select-action-btn">☑ Όλα</button>
+                            <button type="button" id="teacherEpalClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="teacherEpalFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="teacherKladosFilter">Κλάδος:</label>
-                <select id="teacherKladosFilter"><option value="">-- Όλοι οι Κλάδοι --</option></select>
+                <label for="teacherKladosFilterBtn">Κλάδος:</label>
+                <div id="teacherKladosFilter" class="multi-select-dropdown">
+                    <button type="button" id="teacherKladosFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="teacherKladosFilterText" class="multi-select-text">-- Όλοι οι Κλάδοι --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="teacherKladosFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="teacherKladosFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση κλάδου..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="teacherKladosSelectAllBtn" class="multi-select-action-btn">☑ Όλοι</button>
+                            <button type="button" id="teacherKladosClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="teacherKladosFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
                 <label for="teacherAssignFilter">Φίλτρα:</label>
@@ -199,20 +319,80 @@
                 <button type="button" id="resetStudentFiltersBtn" class="btn btn-secondary">✖ Καθαρισμός</button>
             </div>
             <div class="filter-item">
-                <label for="studentPdeFilter">ΠΔΕ:</label>
-                <select id="studentPdeFilter"><option value="">-- Όλες οι ΠΔΕ --</option></select>
+                <label for="studentPdeFilterBtn">ΠΔΕ:</label>
+                <div id="studentPdeFilter" class="multi-select-dropdown">
+                    <button type="button" id="studentPdeFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="studentPdeFilterText" class="multi-select-text">-- Όλες οι ΠΔΕ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="studentPdeFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="studentPdeFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΠΔΕ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="studentPdeSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="studentPdeClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="studentPdeFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="studentDdeFilter">ΔΔΕ:</label>
-                <select id="studentDdeFilter"><option value="">-- Όλες οι ΔΔΕ --</option></select>
+                <label for="studentDdeFilterBtn">ΔΔΕ:</label>
+                <div id="studentDdeFilter" class="multi-select-dropdown">
+                    <button type="button" id="studentDdeFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="studentDdeFilterText" class="multi-select-text">-- Όλες οι ΔΔΕ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="studentDdeFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="studentDdeFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΔΔΕ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="studentDdeSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="studentDdeClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="studentDdeFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="studentEpalFilter">ΕΠΑΛ:</label>
-                <select id="studentEpalFilter"><option value="">-- Όλα τα ΕΠΑΛ --</option></select>
+                <label for="studentEpalFilterBtn">ΕΠΑΛ:</label>
+                <div id="studentEpalFilter" class="multi-select-dropdown">
+                    <button type="button" id="studentEpalFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="studentEpalFilterText" class="multi-select-text">-- Όλα τα ΕΠΑΛ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="studentEpalFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="studentEpalFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΕΠΑΛ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="studentEpalSelectAllBtn" class="multi-select-action-btn">☑ Όλα</button>
+                            <button type="button" id="studentEpalClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="studentEpalFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="studentEidFilter">Ειδικότητα:</label>
-                <select id="studentEidFilter"><option value="">-- Όλες οι Ειδικότητες --</option></select>
+                <label for="studentEidFilterBtn">Ειδικότητα:</label>
+                <div id="studentEidFilter" class="multi-select-dropdown">
+                    <button type="button" id="studentEidFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="studentEidFilterText" class="multi-select-text">-- Όλες οι Ειδικότητες --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="studentEidFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="studentEidFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ειδικότητας..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="studentEidSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="studentEidClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="studentEidFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
                 <label for="studentStatusFilter">Φίλτρα:</label>
@@ -259,7 +439,7 @@
     </div>
 
     <!-- ============================================================
-         5Β. ΚΑΡΤΕΛΑ 4: ΤΟΠΟΘΕΤΗΣΕΙΣ (ΦΙΛΤΡΑ & ΚΑΤΑΛΟΓΟΣ ΤΟΠΟΘΕΤΗΣΕΩΝ)
+         6. ΚΑΡΤΕΛΑ 4: ΤΟΠΟΘΕΤΗΣΕΙΣ (ΦΙΛΤΡΑ & ΚΑΤΑΛΟΓΟΣ ΤΟΠΟΘΕΤΗΣΕΩΝ)
          ============================================================ -->
     <div id="tab-employers" class="tab-pane">
 
@@ -270,20 +450,80 @@
                 <button type="button" id="resetEmployerFiltersBtn" class="btn btn-secondary">✖ Καθαρισμός</button>
             </div>
             <div class="filter-item">
-                <label for="employerPdeFilter">ΠΔΕ:</label>
-                <select id="employerPdeFilter"><option value="">-- Όλες οι ΠΔΕ --</option></select>
+                <label for="employerPdeFilterBtn">ΠΔΕ:</label>
+                <div id="employerPdeFilter" class="multi-select-dropdown">
+                    <button type="button" id="employerPdeFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="employerPdeFilterText" class="multi-select-text">-- Όλες οι ΠΔΕ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="employerPdeFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="employerPdeFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΠΔΕ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="employerPdeSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="employerPdeClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="employerPdeFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="employerDdeFilter">ΔΔΕ:</label>
-                <select id="employerDdeFilter"><option value="">-- Όλες οι ΔΔΕ --</option></select>
+                <label for="employerDdeFilterBtn">ΔΔΕ:</label>
+                <div id="employerDdeFilter" class="multi-select-dropdown">
+                    <button type="button" id="employerDdeFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="employerDdeFilterText" class="multi-select-text">-- Όλες οι ΔΔΕ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="employerDdeFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="employerDdeFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΔΔΕ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="employerDdeSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="employerDdeClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="employerDdeFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="employerEpalFilter">ΕΠΑΛ:</label>
-                <select id="employerEpalFilter"><option value="">-- Όλα τα ΕΠΑΛ --</option></select>
+                <label for="employerEpalFilterBtn">ΕΠΑΛ:</label>
+                <div id="employerEpalFilter" class="multi-select-dropdown">
+                    <button type="button" id="employerEpalFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="employerEpalFilterText" class="multi-select-text">-- Όλα τα ΕΠΑΛ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="employerEpalFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="employerEpalFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΕΠΑΛ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="employerEpalSelectAllBtn" class="multi-select-action-btn">☑ Όλα</button>
+                            <button type="button" id="employerEpalClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="employerEpalFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
-                <label for="employerEidFilter">Ειδικότητα:</label>
-                <select id="employerEidFilter"><option value="">-- Όλες οι Ειδικότητες --</option></select>
+                <label for="employerEidFilterBtn">Ειδικότητα:</label>
+                <div id="employerEidFilter" class="multi-select-dropdown">
+                    <button type="button" id="employerEidFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="employerEidFilterText" class="multi-select-text">-- Όλες οι Ειδικότητες --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="employerEidFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="employerEidFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ειδικότητας..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="employerEidSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="employerEidClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="employerEidFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
             </div>
             <div class="filter-item">
                 <label for="employerForeasFilter">Φίλτρα:</label>
@@ -292,6 +532,10 @@
                     <optgroup label="Θέση">
                         <option value="thesi_free">🟢 Ελεύθερη</option>
                         <option value="thesi_reserved">🟣 Δεσμευμένη</option>
+                    </optgroup>
+                    <optgroup label="Μαθητευόμενος">
+                        <option value="eneegyl">🟢 ΕΝΕΕΓΥΛ</option>
+                        <option value="stopped">⛔ Με Διακοπή</option>
                     </optgroup>
                 </select>
             </div>
@@ -321,58 +565,93 @@
     </div>
 
     <!-- ============================================================
-         6. ΚΑΡΤΕΛΑ 4: ΣΤΑΤΙΣΤΙΚΑ (ΑΝΑΛΥΤΙΚΟ ΤΑΜΠΛΟ ΣΤΑΤΙΣΤΙΚΩΝ)
+         7. ΚΑΡΤΕΛΑ 5: ΣΤΑΤΙΣΤΙΚΑ (ΑΝΑΛΥΤΙΚΟ ΤΑΜΠΛΟ ΣΤΑΤΙΣΤΙΚΩΝ)
          ============================================================ -->
     <div id="tab-stats" class="tab-pane">
 
-        <!-- 6.1. Φίλτρα ΠΔΕ, ΔΔΕ, ΕΠΑΛ, Ειδικότητας & Φίλτρα Τμημάτων -->
-        <div class="controls">
-            <div class="filter-item">
-                <label for="statsPdeFilter">ΠΔΕ:</label>
-                <select id="statsPdeFilter"><option value="">-- Όλες οι ΠΔΕ --</option></select>
-            </div>
-            <div class="filter-item">
-                <label for="statsDdeFilter">ΔΔΕ:</label>
-                <select id="statsDdeFilter"><option value="">-- Όλες οι ΔΔΕ --</option></select>
-            </div>
-            <div class="filter-item">
-                <label for="statsEpalFilter">ΕΠΑΛ:</label>
-                <select id="statsEpalFilter"><option value="">-- Όλα τα ΕΠΑΛ --</option></select>
-            </div>
-            <div class="filter-item">
-                <label for="statsEidFilter">Ειδικότητα:</label>
-                <select id="statsEidFilter"><option value="">-- Όλες οι Ειδικότητες --</option></select>
-            </div>
-            <div class="filter-item">
-                <label for="statsStatusFilter">Φίλτρα:</label>
-                <select id="statsStatusFilter">
-                    <option value="">-- Όλα τα τμήματα --</option>
-                    <optgroup label="Κατάσταση">
-                        <option value="has_eneegyl">🟢 ΕΝΕΕΓΥΛ</option>
-                        <option value="has_stopped">⛔ Διακοπές</option>
-                        <option value="has_eae">👨‍🏫 Εκπαιδευτικός ΕΑΕ</option>
-                    </optgroup>
-                    <optgroup label="Αναθέσεις">
-                        <option value="has_initial">⚪ Αρχική</option>
-                        <option value="has_modification">🟢 Τροποποίηση</option>
-                        <option value="has_departure">🔴 Αποχώρηση</option>
-                    </optgroup>
-                    <optgroup label="Μέγεθος Τμήματος">
-                        <option value="size_oligomeles">👥 Ολιγομελές (&lt;8)</option>
-                        <option value="size_plires_mikro">👥 Πλήρες Μικρό (8–12)</option>
-                        <option value="size_plires_megalo">👥 Πλήρες Μεγάλο (&gt;12)</option>
-                    </optgroup>
-                    <optgroup label="Ημέρα Διδασκαλίας">
-                        <option value="day_δευτερα">📅 Δευτέρα</option>
-                        <option value="day_τριτη">📅 Τρίτη</option>
-                        <option value="day_τεταρτη">📅 Τετάρτη</option>
-                        <option value="day_πεμπτη">📅 Πέμπτη</option>
-                        <option value="day_παρασκευη">📅 Παρασκευή</option>
-                    </optgroup>
-                </select>
-            </div>
-            <div class="action-buttons">
+        <!-- 6.1. Φίλτρα ΠΔΕ, ΔΔΕ, ΕΠΑΛ, Ειδικότητας -->
+        <div class="controls controls-compact">
+            <div class="filter-reset-item">
+                <span class="filter-reset-label">Φίλτρα</span>
                 <button type="button" id="resetStatsFiltersBtn" class="btn btn-secondary">✖ Καθαρισμός</button>
+            </div>
+            <div class="filter-item">
+                <label for="statsPdeFilterBtn">ΠΔΕ:</label>
+                <div id="statsPdeFilter" class="multi-select-dropdown">
+                    <button type="button" id="statsPdeFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="statsPdeFilterText" class="multi-select-text">-- Όλες οι ΠΔΕ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="statsPdeFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="statsPdeFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΠΔΕ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="statsPdeSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="statsPdeClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="statsPdeFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="filter-item">
+                <label for="statsDdeFilterBtn">ΔΔΕ:</label>
+                <div id="statsDdeFilter" class="multi-select-dropdown">
+                    <button type="button" id="statsDdeFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="statsDdeFilterText" class="multi-select-text">-- Όλες οι ΔΔΕ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="statsDdeFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="statsDdeFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΔΔΕ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="statsDdeSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="statsDdeClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="statsDdeFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="filter-item">
+                <label for="statsEpalFilterBtn">ΕΠΑΛ:</label>
+                <div id="statsEpalFilter" class="multi-select-dropdown">
+                    <button type="button" id="statsEpalFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="statsEpalFilterText" class="multi-select-text">-- Όλα τα ΕΠΑΛ --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="statsEpalFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="statsEpalFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ΕΠΑΛ..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="statsEpalSelectAllBtn" class="multi-select-action-btn">☑ Όλα</button>
+                            <button type="button" id="statsEpalClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="statsEpalFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="filter-item">
+                <label for="statsEidFilterBtn">Ειδικότητα:</label>
+                <div id="statsEidFilter" class="multi-select-dropdown">
+                    <button type="button" id="statsEidFilterBtn" class="multi-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="statsEidFilterText" class="multi-select-text">-- Όλες οι Ειδικότητες --</span>
+                        <span class="multi-select-caret">▾</span>
+                    </button>
+                    <div id="statsEidFilterMenu" class="multi-select-menu" role="listbox" aria-multiselectable="true" style="display:none;">
+                        <div class="multi-select-search-wrap">
+                            <input type="text" id="statsEidFilterSearch" class="multi-select-search" placeholder="🔍 Αναζήτηση ειδικότητας..." autocomplete="off">
+                        </div>
+                        <div class="multi-select-actions">
+                            <button type="button" id="statsEidSelectAllBtn" class="multi-select-action-btn">☑ Όλες</button>
+                            <button type="button" id="statsEidClearBtn" class="multi-select-action-btn">✖ Καθαρισμός</button>
+                        </div>
+                        <div id="statsEidFilterOptions" class="multi-select-options"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-inline-actions">
                 <button type="button" id="printStatsBtn" class="btn btn-primary">🖨 Εκτύπωση / PDF</button>
                 <button type="button" id="downloadStatsTabPngBtn" class="btn btn-success">💾 Λήψη Εικόνας (.png)</button>
             </div>
@@ -392,7 +671,7 @@
     </div>
 
     <!-- ============================================================
-         6Β. ΚΑΡΤΕΛΑ: ΧΡΗΣΙΜΑ ΕΓΓΡΑΦΑ (ΠΡΟΒΟΛΗ PDF)
+         8. ΚΑΡΤΕΛΑ 6: ΧΡΗΣΙΜΑ ΕΓΓΡΑΦΑ (ΠΡΟΒΟΛΗ PDF)
          ============================================================ -->
     <div id="tab-docs" class="tab-pane">
         <div class="card">
@@ -433,7 +712,7 @@
     </div>
 
     <!-- ============================================================
-         7. ΚΑΡΤΕΛΑ 5: ΡΥΘΜΙΣΕΙΣ (ΦΟΡΤΩΣΗ ΑΡΧΕΙΩΝ EXCEL .XLSX)
+         9. ΚΑΡΤΕΛΑ 7: ΡΥΘΜΙΣΕΙΣ (ΦΟΡΤΩΣΗ ΑΡΧΕΙΩΝ EXCEL .XLSX)
          ============================================================ -->
     <div id="tab-settings" class="tab-pane">
         <div class="card">
@@ -448,19 +727,23 @@
                     <input type="file" id="multiFiles" accept=".xlsx" multiple>
                 </div>
                 <div class="upload-statuses">
-                    <span id="status1" class="status-pill">1. Τμήματα: ⏳ Αναζήτηση...</span>
-                    <span id="status2" class="status-pill">2. Αναθέσεις: ⏳ Αναζήτηση...</span>
-                    <span id="status3" class="status-pill">3. Μαθητευόμενοι: ⏳ Αναζήτηση...</span>
-                    <span id="status4" class="status-pill">4. Εκπαιδευτικοί: ⏳ Αναζήτηση...</span>
-                    <span id="status5" class="status-pill">5. Τοποθετήσεις: ⏳ Αναζήτηση...</span>
+                    <span id="status1" class="status-pill">1. Τμήματα: ⏳ Έλεγχος...</span>
+                    <span id="status2" class="status-pill">2. Αναθέσεις: ⏳ Έλεγχος...</span>
+                    <span id="status3" class="status-pill">3. Μαθητευόμενοι: ⏳ Έλεγχος...</span>
+                    <span id="status4" class="status-pill">4. Εκπαιδευτικοί: ⏳ Έλεγχος...</span>
+                    <span id="status5" class="status-pill">5. Τοποθετήσεις: ⏳ Έλεγχος...</span>
+                </div>
+                <div class="upload-storage-row">
+                    <span id="savedDataInfo" class="saved-data-info">💾 Έλεγχος τοπικά αποθηκευμένων δεδομένων...</span>
+                    <button type="button" id="clearSavedDataBtn" class="btn btn-danger-soft" style="display:none;">🗑️ Διαγραφή Αποθηκευμένων</button>
                 </div>
             </div>
-            <p class="settings-hint">💡 <em>Επιλέξτε τα 5 αρχεία Excel (.xlsx) από τον φάκελό σας για να ενημερωθούν τα δεδομένα.</em></p>
+            <p class="settings-hint">💡 <em>Επιλέξτε τα 5 αρχεία Excel (.xlsx) από τον φάκελό σας. Αποθηκεύονται αυτόματα τοπικά στον browser και παραμένουν φορτωμένα μέχρι να επιλέξετε νέα αρχεία ή διαγραφή.</em></p>
         </div>
     </div>
 
     <!-- ============================================================
-         8. ΚΑΡΤΕΛΑ: ΟΔΗΓΙΕΣ ΧΡΗΣΗΣ & ΣΧΕΤΙΚΑ ΜΕ ΤΗΝ ΕΦΑΡΜΟΓΗ
+         10. ΚΑΡΤΕΛΑ 8: ΟΔΗΓΙΕΣ ΧΡΗΣΗΣ & ΣΧΕΤΙΚΑ ΜΕ ΤΗΝ ΕΦΑΡΜΟΓΗ
          ============================================================ -->
     <div id="tab-help" class="tab-pane">
         <div class="card">
@@ -471,41 +754,41 @@
                 <div class="help-box">
                     <h3>⚙️ 1. Φόρτωση Αρχείων (Ρυθμίσεις)</h3>
                     <ul>
-                        <li>Επιλέξτε τα 5 αρχεία Excel (<strong>Τμήματα</strong>, <strong>Αναθέσεις</strong>, <strong>Μαθητευόμενοι</strong>, <strong>Εκπαιδευτικοί</strong>, <strong>Τοποθετήσεις</strong>) από την καρτέλα <strong>⚙️ Ρυθμίσεις</strong> (σε web server φορτώνονται αυτόματα).</li>
-                        <li>Η εφαρμογή αναγνωρίζει αυτόματα κάθε αρχείο και συνδέει τα δεδομένα του.</li>
+                        <li>Επιλέξτε τα <strong>5 αρχεία Excel</strong> (<strong>Τμήματα</strong>, <strong>Αναθέσεις</strong>, <strong>Μαθητευόμενοι</strong>, <strong>Εκπαιδευτικοί</strong>, <strong>Τοποθετήσεις</strong>) από την καρτέλα <strong>⚙️ Ρυθμίσεις</strong>.</li>
+                        <li>Η εφαρμογή αναγνωρίζει αυτόματα κάθε αρχείο (από όνομα ή κεφαλίδες), τα αποθηκεύει <strong>τοπικά στον browser</strong> ώστε να παραμένουν φορτωμένα και μετά το κλείσιμο της εφαρμογής, και επιτρέπει την ανανέωση ή διαγραφή τους ανά πάσα στιγμή.</li>
                     </ul>
                 </div>
                 <div class="help-box">
                     <h3>📋 2. Καρτέλα Τμήματα</h3>
                     <ul>
-                        <li>Χρησιμοποιήστε τα φίλτρα <strong>ΠΔΕ → ΔΔΕ → ΕΠΑΛ → Ειδικότητα</strong>, τα <strong>Φίλτρα</strong> (ΕΝΕΕΓΥΛ, Διακοπές, Εκπαιδευτικός ΕΑΕ, Μέγεθος Τμήματος, Ημέρα Διδασκαλίας) και την <strong>Αναζήτηση</strong> (χωρίς ευαισθησία σε τόνους/κεφαλαία).</li>
-                        <li>Εναλλάξτε προβολή <strong>🗂️ Ομαδοποίηση</strong> (ανά ΠΔΕ → ΔΔΕ → ΕΠΑΛ) ή <strong>📋 Χωρίς Ομαδοποίηση</strong>.</li>
-                        <li>Κλικ στον <strong>κωδικό τμήματος</strong> (ή 👨‍🏫) για προβολή αναθέσεων, και στον <strong>αριθμό μαθητών</strong> για προβολή μαθητευομένων.</li>
-                        <li>Δυνατότητα <strong>Εκτύπωσης / PDF</strong> βάσει των ενεργών φίλτρων.</li>
+                        <li>Φίλτρα <strong>ΠΔΕ → ΔΔΕ → ΕΠΑΛ → Ειδικότητα</strong>, <strong>Φίλτρα</strong> (ΕΝΕΕΓΥΛ, Διακοπές, Εκπαιδευτικός ΕΑΕ, Αναθέσεις, Μέγεθος, Ημέρα) και <strong>Αναζήτηση</strong> (χωρίς ευαισθησία σε τόνους/κεφαλαία).</li>
+                        <li>Στη στήλη <strong>Εκπαιδευτικοί</strong> εμφανίζονται στοιχισμένα το <span class="badge badge-eae-inline">ΕΑΕ</span> και ο τύπος ανάθεσης (⚪ Αρχική, 🟢 Τροποποίηση, 🔴 Αποχώρηση).</li>
+                        <li>Στους μετρητές και στη στήλη <strong>Μαθητές</strong> εμφανίζεται η μορφή <strong>Α/Β</strong> (Εγγεγραμμένοι / Ενεργοί), μαζί με Διακοπές (⛔) και ΕΝΕΕΓΥΛ (🟢).</li>
+                        <li>Κλικ στον <strong>κωδικό τμήματος</strong> (ή 👨‍🏫) για αναθέσεις, στον <strong>αριθμό μαθητών</strong> για μαθητευόμενους και <strong>Εκτύπωση / PDF</strong>.</li>
                     </ul>
                 </div>
                 <div class="help-box">
                     <h3>👨‍🏫 3. Καρτέλα Εκπαιδευτικοί</h3>
                     <ul>
                         <li>Προβάλλει τους εκπαιδευτικούς με αναθέσεις από το <em>Αναθέσεις.xlsx</em> εμπλουτισμένους με στοιχεία από το <em>Εκπαιδευτικοί.xlsx</em>.</li>
-                        <li>Εναλλάξτε προβολή <strong>🗂️ Ομαδοποίηση</strong> (ανά ΠΔΕ → ΔΔΕ → ΕΠΑΛ) ή <strong>📋 Χωρίς Ομαδοποίηση</strong> (αλφαβητικά).</li>
-                        <li>Κλικ στο <strong>Επώνυμο / Όνομα</strong> ανοίγει την πλήρη <strong>Καρτέλα Εκπαιδευτικού</strong> με όλα τα στοιχεία και τις αναθέσεις του.</li>
+                        <li>Στη στήλη <strong>Τύπος Ανάθεσης</strong> εμφανίζονται οι ενδείξεις (⚪ Αρχική, 🟢 Τροποποίηση, 🔴 Αποχώρηση) μαζί με την <strong>ημερομηνία</strong> κάθε ανάθεσης.</li>
+                        <li>Εναλλαγή <strong>🗂️ Ομαδοποίηση</strong> (ΠΔΕ → ΔΔΕ → ΕΠΑΛ) ή <strong>📋 Χωρίς Ομαδοποίηση</strong>, και κλικ στο <strong>Επώνυμο / Όνομα</strong> για την πλήρη <strong>Καρτέλα Εκπαιδευτικού</strong>.</li>
                     </ul>
                 </div>
                 <div class="help-box">
                     <h3>🎓 4. Καρτέλα Μαθητευόμενοι</h3>
                     <ul>
-                        <li>Φιλτράρισμα ανά ΠΔΕ, Ειδικότητα, Κατάσταση (<span class="badge badge-ok">Ενεργοί</span>, <span class="badge badge-stop">Διακοπές</span>, <span class="badge badge-eneegyl" style="margin-left:0;">ΕΝΕΕΓΥΛ</span>), Φύλο, Ηλικία και αναζήτηση, με εναλλαγή <strong>Ομαδοποίησης</strong> ή <strong>Χωρίς Ομαδοποίηση</strong>.</li>
-                        <li>Κλικ στο <strong>Επώνυμο / Όνομα</strong> ανοίγει την <strong>Καρτέλα Μαθητευόμενου</strong> (με ενεργό τηλέφωνο, email και Αναλυτική Εικόνα).</li>
-                        <li>Κλικ στον <strong>κωδικό τμήματος</strong> ανοίγει όλους τους μαθητευόμενους του τμήματος.</li>
+                        <li>Φίλτρα ανά ΠΔΕ, ΔΔΕ, ΕΠΑΛ, Ειδικότητα, Κατάσταση (<span class="badge badge-ok">Ενεργοί</span>, <span class="badge badge-stop">Διακοπές</span>, <span class="badge badge-eneegyl" style="margin-left:0;">ΕΝΕΕΓΥΛ</span>), Φύλο, Ηλικία και αναζήτηση, με μετρητές <strong>Α/Β</strong> (Εγγεγραμμένοι / Ενεργοί).</li>
+                        <li>Εναλλαγή <strong>Ομαδοποίησης</strong> ή <strong>Χωρίς Ομαδοποίηση</strong>.</li>
+                        <li>Κλικ στο <strong>Επώνυμο / Όνομα</strong> για την <strong>Καρτέλα Μαθητευόμενου</strong> (με ενεργό τηλέφωνο, email και Αναλυτική Εικόνα) ή στον <strong>κωδικό τμήματος</strong> για όλους τους μαθητές του τμήματος.</li>
                     </ul>
                 </div>
                 <div class="help-box">
                     <h3>🏢 5. Καρτέλα Τοποθετήσεις</h3>
                     <ul>
-                        <li>Προβάλλει τις τοποθετήσεις και τους φορείς υποδοχής από το αρχείο <em>Τοποθετήσεις.xlsx</em> (ΠΔΕ, ΔΔΕ, ΕΠΑΛ, Επωνυμία Φορέα, Φορέας, Ειδικότητα, Θέση, Μαθητευόμενος).</li>
-                        <li>Διαθέτει φίλτρα <strong>ΠΔΕ → ΔΔΕ → ΕΠΑΛ → Ειδικότητα</strong>, <strong>Φίλτρα</strong> (Θέση: Ελεύθερη/Δεσμευμένη, Φορέας), αναζήτηση, εναλλαγή <strong>Ομαδοποίησης</strong> / <strong>+Ομάδα Φορέας</strong> / <strong>Χωρίς Ομαδοποίηση</strong> και <strong>Εκτύπωση / PDF</strong>.</li>
-                        <li>Κλικ στην <strong>Επωνυμία Φορέα</strong> ανοίγει την αναλυτική καρτέλα με όλα τα στοιχεία της εγγραφής.</li>
+                        <li>Προβάλλει τις τοποθετήσεις και τους φορείς υποδοχής από το αρχείο <em>Τοποθετήσεις.xlsx</em> (Επωνυμία Φορέα, Φορέας, Ειδικότητα, <strong>Θέση</strong>: <span class="badge badge-thesi-free">Ελεύθερη</span> / <span class="badge badge-thesi-reserved">Δεσμευμένη</span> και <strong>Μαθητευόμενος</strong> με ένδειξη <span class="badge badge-eneegyl" style="margin-left:0;">ΕΝΕΕΓΥΛ</span>).</li>
+                        <li>Φίλτρα <strong>ΠΔΕ → ΔΔΕ → ΕΠΑΛ → Ειδικότητα</strong>, <strong>Φίλτρα</strong> (Θέση &amp; Φορέας) και <strong>Αναζήτηση</strong>.</li>
+                        <li>Με το κουμπί <strong>+Ομάδα Φορέας</strong> προστίθεται ομαδοποίηση ανά <strong>Επωνυμία Φορέα</strong> (ως 4ο επίπεδο στην Ομαδοποίηση ή αυτόνομα στη Χωρίς Ομαδοποίηση). Κλικ στην Επωνυμία/Στοιχεία ανοίγει την καρτέλα τοποθέτησης και στο όνομα μαθητή την καρτέλα του.</li>
                     </ul>
                 </div>
                 <div class="help-box">
@@ -515,8 +798,15 @@
                         <li>Διαθέτει ανεξάρτητα φίλτρα <strong>ΠΔΕ → ΔΔΕ → ΕΠΑΛ → Ειδικότητα</strong> &amp; <strong>Φίλτρα</strong>, καθώς και <strong>Εκτύπωση / PDF</strong> και <strong>💾 Λήψη Εικόνας (.png)</strong>.</li>
                     </ul>
                 </div>
+                <div class="help-box">
+                    <h3>📚 7. Καρτέλα Χρήσιμα Έγγραφα</h3>
+                    <ul>
+                        <li>Περιλαμβάνει θεσμικά κείμενα και οδηγούς σε μορφή <strong>PDF</strong> (<em>Κανονισμός Λειτουργίας</em>, <em>Πλαίσιο Ποιότητας Μαθητείας</em>, <em>Νόμος 4763</em> κ.ά.) με γρήγορη <strong>Αναζήτηση</strong>.</li>
+                        <li>Με κλικ σε οποιοδήποτε έγγραφο προβάλλεται απευθείας στον ενσωματωμένο <strong>PDF Viewer</strong>, με κουμπιά <strong>↗ Άνοιγμα σε νέα καρτέλα</strong> και <strong>⬇ Λήψη PDF</strong> (και ειδική προβολή για κινητές συσκευές).</li>
+                    </ul>
+                </div>
                 <div class="help-box help-box-author">
-                    <h3>👤 7. Σχετικά &amp; Στοιχεία Δημιουργού</h3>
+                    <h3>👤 8. Σχετικά &amp; Στοιχεία Δημιουργού</h3>
                     <div class="help-author-profile">
                         <img src="author.jpg" alt="Ραβασόπουλος Γιώργος" class="help-author-photo">
                         <div>
@@ -540,7 +830,7 @@
 </div>
 
 <!-- ============================================================
-     10. ΠΑΡΑΘΥΡΟ ΛΕΠΤΟΜΕΡΕΙΩΝ (MODAL OVERLAY)
+     11. ΠΑΡΑΘΥΡΟ ΛΕΠΤΟΜΕΡΕΙΩΝ (MODAL OVERLAY)
      ============================================================ -->
 <div id="modalOverlay" class="modal-overlay" style="display:none;">
     <div class="modal-box">
@@ -553,7 +843,7 @@
 </div>
 
 <!-- ============================================================
-     11. ΠΑΡΑΘΥΡΟ ΑΝΑΜΟΝΗΣ ΚΑΤΑ ΤΗ ΦΟΡΤΩΣΗ ΑΡΧΕΙΩΝ (LOADING OVERLAY)
+     12. ΠΑΡΑΘΥΡΟ ΑΝΑΜΟΝΗΣ ΚΑΤΑ ΤΗ ΦΟΡΤΩΣΗ ΑΡΧΕΙΩΝ (LOADING OVERLAY)
      ============================================================ -->
 <div id="loadingOverlay" class="loading-overlay" style="display:none;" role="status" aria-live="polite" aria-busy="true">
     <div class="loading-box">
@@ -564,8 +854,8 @@
 </div>
 
 <!-- ============================================================
-     12. ΚΥΡΙΟ ΑΡΧΕΙΟ ΛΟΓΙΚΗΣ ΕΦΑΡΜΟΓΗΣ (JAVASCRIPT)
+     13. ΚΥΡΙΟ ΑΡΧΕΙΟ ΛΟΓΙΚΗΣ ΕΦΑΡΜΟΓΗΣ (JAVASCRIPT)
      ============================================================ -->
-<script src="app.js?v=94"></script>
+<script src="app.js?v=127"></script>
 </body>
 </html>
